@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'app_typography.dart';
 
 class AppTheme {
   static ThemeData get lightTheme {
@@ -8,6 +9,7 @@ class AppTheme {
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.lightBackground,
+      textTheme: AppTypography.buildTextTheme(Brightness.light),
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
         onPrimary: AppColors.goldLight,
@@ -29,7 +31,8 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w800,
           color: AppColors.lightTextPrimary,
-          letterSpacing: -0.5,
+          letterSpacing: -0.35,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
       cardTheme: CardThemeData(
@@ -144,6 +147,7 @@ class AppTheme {
       brightness: Brightness.dark,
       primaryColor: AppColors.gold,
       scaffoldBackgroundColor: AppColors.darkBackground,
+      textTheme: AppTypography.buildTextTheme(Brightness.dark),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.gold,
         onPrimary: AppColors.onGold,
@@ -165,7 +169,8 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w800,
           color: AppColors.darkTextPrimary,
-          letterSpacing: -0.5,
+          letterSpacing: -0.25,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
       cardTheme: CardThemeData(
@@ -212,7 +217,7 @@ class AppTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.gold,
-        selectionColor: Color(0x4DDFC08E),
+        selectionColor: Color(0x4DF2BF66),
         selectionHandleColor: AppColors.gold,
       ),
       dividerTheme: const DividerThemeData(
