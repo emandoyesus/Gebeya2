@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../providers/product_provider.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/product_card.dart';
@@ -27,6 +29,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  String _sortButtonLabel(ProductSortOption option) {
+    return switch (option) {
+      ProductSortOption.featured => 'Sort',
+      ProductSortOption.priceLowToHigh => 'Sort: Price Low–High',
+      ProductSortOption.priceHighToLow => 'Sort: Price High–Low',
+      ProductSortOption.topRated => 'Sort: Top Rated',
+      ProductSortOption.nameAsc => 'Sort: A–Z',
+    };
   }
 
   void _showSortBottomSheet(BuildContext context, ProductProvider provider) {
@@ -139,111 +151,127 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Search input bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: TextField(
-              controller: _searchController,
-              maxLength: 80,
-              buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-              onChanged: (val) => productProvider.setSearchQuery(val),
-              decoration: InputDecoration(
-                hintText: 'Search products by name or category...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          productProvider.setSearchQuery('');
-                        },
-                      )
-                    : null,
+      body: AdaptiveCenteredContainer(
+        maxWidth: AppLayout.maxShellWidth,
+        child: Column(
+          children: [
+            // Search input bar
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              child: TextField(
+                controller: _searchController,
+                maxLength: 80,
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                onChanged: (val) => productProvider.setSearchQuery(val),
+                decoration: InputDecoration(
+                  hintText: 'Search products by name or category...',
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: isDark ? AppColors.gold : AppColors.primary,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear_rounded),
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            productProvider.setSearchQuery('');
+                          },
+                        )
+                      : null,
+                ),
               ),
             ),
-          ),
 
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
 
-          // Categories filter chips
-          const CategoryChips(),
+            // Categories filter chips
+            const CategoryChips(),
 
-          const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-          // Search feedback count
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${products.length} ${products.length == 1 ? 'result' : 'results'}',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => _showSortBottomSheet(context, productProvider),
-                  icon: const Icon(Icons.tune_rounded, size: 16),
-                  label: const Text('Sort', style: TextStyle(fontSize: 13)),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // Product Results
-          Expanded(
-            child: RefreshIndicator(
-              color: isDark ? AppColors.gold : AppColors.primary,
-              backgroundColor: isDark ? AppColors.darkElevated : AppColors.lightSurface,
-              onRefresh: () async {
-                await productProvider.refreshProducts();
-              },
-              child: products.isEmpty
-                  ? EmptyStateWidget(
-                      icon: Icons.search_off_rounded,
-                      title: 'No matching products',
-                      subtitle: _searchController.text.trim().isNotEmpty
-                          ? 'No items match "${_searchController.text.trim()}". Check your spelling or clear filters.'
-                          : 'No products match the selected category. Clear filters to browse all items.',
-                      buttonText: 'Clear Filters',
-                      onButtonPressed: () {
-                        _searchController.clear();
-                        productProvider.setSearchQuery('');
-                        productProvider.setCategory('all');
-                      },
-                    )
-                  : GridView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
-                      itemCount: products.length,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 0.60,
-                        crossAxisSpacing: 14,
-                        mainAxisSpacing: 14,
-                      ),
-                      itemBuilder: (context, index) {
-                        return ProductCard(
-                          product: products[index],
-                          heroTag: 'explore_${products[index].id}',
-                        );
-                      },
+            // Search feedback count
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${products.length} ${products.length == 1 ? 'result' : 'results'}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: AppTypography.tabularFeatures,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary,
                     ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _showSortBottomSheet(context, productProvider),
+                    style: TextButton.styleFrom(
+                      foregroundColor: productProvider.sortOption != ProductSortOption.featured
+                          ? (isDark ? AppColors.gold : AppColors.primary)
+                          : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+                    ),
+                    icon: const Icon(Icons.tune_rounded, size: 16),
+                    label: Text(
+                      _sortButtonLabel(productProvider.sortOption),
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 8),
+
+            // Product Results
+            Expanded(
+              child: RefreshIndicator(
+                color: isDark ? AppColors.gold : AppColors.primary,
+                backgroundColor: isDark ? AppColors.darkElevated : AppColors.lightSurface,
+                onRefresh: () async {
+                  await productProvider.refreshProducts();
+                },
+                child: products.isEmpty
+                    ? EmptyStateWidget(
+                        icon: Icons.search_off_rounded,
+                        title: 'No matching products',
+                        subtitle: _searchController.text.trim().isNotEmpty
+                            ? 'No items match "${_searchController.text.trim()}". Check your spelling or clear filters.'
+                            : 'No products match the selected category. Clear filters to browse all items.',
+                        buttonText: 'Clear Filters',
+                        onButtonPressed: () {
+                          _searchController.clear();
+                          productProvider.setSearchQuery('');
+                          productProvider.setCategory('all');
+                        },
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          return GridView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                              vertical: 8.0,
+                            ),
+                            itemCount: products.length,
+                            gridDelegate:
+                                AppLayout.productGridDelegate(constraints.maxWidth),
+                            itemBuilder: (context, index) {
+                              return ProductCard(
+                                product: products[index],
+                                heroTag: 'explore_${products[index].id}',
+                              );
+                            },
+                          );
+                        },
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

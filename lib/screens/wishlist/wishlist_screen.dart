@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -36,6 +38,7 @@ class WishlistScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
+                    fontFeatures: AppTypography.tabularFeatures,
                     color: AppColors.error,
                   ),
                 ),
@@ -76,21 +79,24 @@ class WishlistScreen extends StatelessWidget {
                 onNavigateTab?.call(0); // Navigate to Home (index 0)
               },
             )
-          : GridView.builder(
-              padding: const EdgeInsets.all(16.0),
-              itemCount: favorites.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.60,
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
+          : AdaptiveCenteredContainer(
+              maxWidth: AppLayout.maxShellWidth,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(16.0),
+                    itemCount: favorites.length,
+                    gridDelegate:
+                        AppLayout.productGridDelegate(constraints.maxWidth),
+                    itemBuilder: (context, index) {
+                      return ProductCard(
+                        product: favorites[index],
+                        heroTag: 'wishlist_${favorites[index].id}',
+                      );
+                    },
+                  );
+                },
               ),
-              itemBuilder: (context, index) {
-                return ProductCard(
-                  product: favorites[index],
-                  heroTag: 'wishlist_${favorites[index].id}',
-                );
-              },
             ),
     );
   }

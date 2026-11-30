@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
@@ -93,12 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 Text(
                   'Gebeya',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
-                    color: isDark ? AppColors.gold : AppColors.primary,
-                  ),
+                  style: AppTypography.brandWordmark(isDark: isDark),
                 ),
                 const SizedBox(width: 6),
                 Container(
@@ -106,6 +103,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.gold,
                     borderRadius: BorderRadius.circular(6),
+                    border: isDark
+                        ? null
+                        : Border.all(
+                            color: AppColors.goldOnLight.withValues(alpha: 0.45),
+                            width: 1,
+                          ),
                   ),
                   child: const Text(
                     'ገበያ',
@@ -113,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       color: AppColors.onGold,
+                      fontFamilyFallback: AppTypography.ethiopicFallbacks,
                     ),
                   ),
                 ),
@@ -166,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Badge(
               isLabelVisible: true,
               smallSize: 8,
-              backgroundColor: AppColors.gold,
+              backgroundColor: isDark ? AppColors.gold : AppColors.goldOnLight,
               child: const Icon(Icons.notifications_none_rounded),
             ),
             tooltip: 'Notifications',
@@ -190,14 +194,30 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: () async {
           await context.read<ProductProvider>().refreshProducts();
         },
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(top: 8.0, bottom: 110.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final contentWidth = constraints.maxWidth > AppLayout.maxShellWidth
+                ? AppLayout.maxShellWidth
+                : constraints.maxWidth;
+            final horizontalInset = constraints.maxWidth > AppLayout.maxShellWidth
+                ? (constraints.maxWidth - AppLayout.maxShellWidth) / 2
+                : 0.0;
+
+            return CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: 8.0,
+                    left: horizontalInset,
+                    right: horizontalInset,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 12),
 
               // Search affordance
               Padding(
@@ -269,13 +289,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Categories',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
+                      style: AppTypography.sectionHeading(context),
                     ),
                     TextButton(
                       onPressed: () {
@@ -311,17 +327,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(
                             Icons.local_fire_department_rounded,
-                            color: isDark ? AppColors.gold : AppColors.primary,
+                            color: isDark ? AppColors.flame : AppColors.flameOnLight,
                             size: 22,
                           ),
                           const SizedBox(width: 6),
-                          const Text(
+                          Text(
                             'Featured & Trending',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
-                            ),
+                            style: AppTypography.sectionHeading(context),
                           ),
                         ],
                       ),
@@ -332,12 +344,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? AppColors.darkCard
-                              : AppColors.gold.withValues(alpha: 0.22),
+                              ? AppColors.gold.withValues(alpha: 0.14)
+                              : AppColors.gold.withValues(alpha: 0.30),
                           borderRadius: BorderRadius.circular(12),
-                          border: isDark
-                              ? Border.all(color: AppColors.darkBorder)
-                              : null,
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.gold.withValues(alpha: 0.38)
+                                : AppColors.goldOnLight.withValues(alpha: 0.35),
+                          ),
                         ),
                         child: Text(
                           'Hot Deals',
@@ -391,63 +405,84 @@ class _HomeScreenState extends State<HomeScreen> {
                                 'Selected Category',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
+                        style: AppTypography.sectionHeading(context),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${filteredProducts.length} items',
-                      style: TextStyle(
-                        fontSize: 13,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
                         color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextMuted,
+                            ? AppColors.darkElevated
+                            : AppColors.lightDivider,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${filteredProducts.length} items',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: AppTypography.tabularFeatures,
+                          color: isDark
+                              ? AppColors.goldLight
+                              : AppColors.primary,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
+                  ],
+                ),
+              ),
+            ),
 
-              // Product Grid
-              if (filteredProducts.isEmpty)
-                EmptyStateWidget(
-                  icon: Icons.inventory_2_outlined,
-                  title: 'No products in this category',
-                  subtitle:
-                      'There are no items listed here yet. View all products or pick another category.',
-                  buttonText: 'View All Products',
-                  onButtonPressed: () {
-                    productProvider.setCategory('all');
-                  },
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: GridView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemCount: filteredProducts.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.60,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                    ),
-                    itemBuilder: (context, index) {
+            // Virtualized Product Grid
+            if (filteredProducts.isEmpty)
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  left: horizontalInset,
+                  right: horizontalInset,
+                  bottom: 110.0,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: EmptyStateWidget(
+                    icon: Icons.inventory_2_outlined,
+                    title: 'No products in this category',
+                    subtitle:
+                        'There are no items listed here yet. View all products or pick another category.',
+                    buttonText: 'View All Products',
+                    onButtonPressed: () {
+                      productProvider.setCategory('all');
+                    },
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  16.0 + horizontalInset,
+                  0,
+                  16.0 + horizontalInset,
+                  110.0,
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: AppLayout.productGridDelegate(contentWidth),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
                       return ProductCard(
                         product: filteredProducts[index],
                         heroTag: 'home_grid_${filteredProducts[index].id}',
                       );
                     },
+                    childCount: filteredProducts.length,
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
+        );
+          },
         ),
       ),
     );

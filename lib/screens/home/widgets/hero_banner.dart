@@ -43,7 +43,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'Curated Ethiopian heritage goods and everyday essentials, delivered in Addis Ababa.',
       ctaText: 'Shop New Arrivals',
       tag: 'NEW ARRIVALS',
-      gradient: [Color(0xFF07110E), Color(0xFF0F221C), Color(0xFF050C0A)],
+      gradient: [Color(0xFF071410), Color(0xFF102A22), Color(0xFF050E0B)],
       icon: Icons.storefront_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -52,7 +52,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'Direct from Yirgacheffe & Sidama highlands. Freshly roasted.',
       ctaText: 'Shop Coffee Collection',
       tag: 'UP TO 20% OFF',
-      gradient: [Color(0xFF0A1612), Color(0xFF132921), Color(0xFF060E0B)],
+      gradient: [Color(0xFF1B0F0A), Color(0xFF341C12), Color(0xFF120A07)],
       icon: Icons.coffee_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -61,7 +61,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'Noise-cancelling headphones, mechanical keyboards, and smart wearables.',
       ctaText: 'Shop Tech Deals',
       tag: 'TECH FLASH SALE',
-      gradient: [Color(0xFF07100D), Color(0xFF0E211B), Color(0xFF050B09)],
+      gradient: [Color(0xFF07131E), Color(0xFF0F293D), Color(0xFF050D15)],
       icon: Icons.headphones_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -70,7 +70,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'iPhone 15 Pro, Galaxy S24 Ultra, portable chargers & auto gear.',
       ctaText: 'Explore Bestsellers',
       tag: 'BESTSELLERS',
-      gradient: [Color(0xFF081410), Color(0xFF10251E), Color(0xFF060D0B)],
+      gradient: [Color(0xFF101226), Color(0xFF1C2244), Color(0xFF090B17)],
       icon: Icons.phone_android_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -93,7 +93,7 @@ class _HeroBannerState extends State<HeroBanner> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (_pageController.hasClients) {
+      if (mounted && TickerMode.of(context) && _pageController.hasClients) {
         final nextPage = (_currentPage + 1) % _banners.length;
         _pageController.animateToPage(
           nextPage,
@@ -114,11 +114,13 @@ class _HeroBannerState extends State<HeroBanner> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isWide = screenWidth >= 720;
 
     return Column(
       children: [
         SizedBox(
-          height: 185,
+          height: isWide ? 225 : 185,
           child: PageView.builder(
             controller: _pageController,
             onPageChanged: (index) => setState(() => _currentPage = index),
@@ -150,21 +152,21 @@ class _HeroBannerState extends State<HeroBanner> {
                           height: double.infinity,
                         ),
 
-                        // Midnight forest emerald overlay over photo
+                        // Deep atmospheric overlay over photo
                         Container(
-                          color: const Color(0xFF060E0B).withValues(alpha: 0.72),
+                          color: banner.gradient.last.withValues(alpha: 0.56),
                         ),
 
-                        // High-contrast directional forest gradient scrim behind text
+                        // High-contrast directional gradient scrim behind text
                         DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                               colors: [
-                                const Color(0xFF070F0C).withValues(alpha: 0.98),
-                                const Color(0xFF0B1612).withValues(alpha: 0.92),
-                                const Color(0xFF0F201A).withValues(alpha: 0.58),
+                                banner.gradient.first.withValues(alpha: 0.96),
+                                banner.gradient[1].withValues(alpha: 0.88),
+                                banner.gradient[1].withValues(alpha: 0.52),
                                 Colors.transparent,
                               ],
                               stops: const [0.0, 0.50, 0.78, 1.0],
@@ -172,16 +174,16 @@ class _HeroBannerState extends State<HeroBanner> {
                           ),
                         ),
 
-                        // Subtle nocturnal botanical green color wash
+                        // Subtle diagonal color wash
                         DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                banner.gradient.first.withValues(alpha: 0.50),
+                                banner.gradient.first.withValues(alpha: 0.35),
                                 Colors.transparent,
-                                banner.gradient.last.withValues(alpha: 0.45),
+                                banner.gradient[1].withValues(alpha: 0.35),
                               ],
                             ),
                           ),
@@ -226,12 +228,12 @@ class _HeroBannerState extends State<HeroBanner> {
                                     banner.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.darkTextPrimary,
-                                      fontSize: 18,
+                                      fontSize: isWide ? 22 : 18,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -0.3,
-                                      shadows: [
+                                      shadows: const [
                                         Shadow(
                                           color: Color(0xFF030806),
                                           blurRadius: 4,
@@ -240,20 +242,23 @@ class _HeroBannerState extends State<HeroBanner> {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    banner.subtitle,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: AppColors.darkTextSecondary.withValues(alpha: 0.95),
-                                      fontSize: 12,
-                                      height: 1.3,
-                                      shadows: const [
-                                        Shadow(
-                                          color: Color(0xFF030806),
-                                          blurRadius: 3,
-                                        ),
-                                      ],
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 520),
+                                    child: Text(
+                                      banner.subtitle,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: AppColors.darkTextSecondary.withValues(alpha: 0.95),
+                                        fontSize: isWide ? 14 : 12,
+                                        height: 1.35,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Color(0xFF030806),
+                                            blurRadius: 3,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -294,33 +299,37 @@ class _HeroBannerState extends State<HeroBanner> {
         ),
         const SizedBox(height: 10),
         // Indicators
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_banners.length, (index) {
-            final isCurrent = index == _currentPage;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: isCurrent ? 24 : 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: isCurrent
-                    ? (isDark ? AppColors.gold : AppColors.primary)
-                    : (isDark
-                        ? AppColors.darkBorder
-                        : AppColors.lightTextMuted.withValues(alpha: 0.4)),
-                borderRadius: BorderRadius.circular(3),
-                boxShadow: isCurrent && isDark
-                    ? [
-                        BoxShadow(
-                          color: AppColors.gold.withValues(alpha: 0.35),
-                          blurRadius: 6,
-                        ),
-                      ]
-                    : null,
-              ),
-            );
-          }),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(_banners.length, (index) {
+              final isCurrent = index == _currentPage;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: isCurrent ? 24 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: isCurrent
+                      ? (isDark ? AppColors.gold : AppColors.primary)
+                      : (isDark
+                          ? AppColors.darkBorder
+                          : AppColors.lightTextMuted.withValues(alpha: 0.4)),
+                  borderRadius: BorderRadius.circular(3),
+                  boxShadow: isCurrent && isDark
+                      ? [
+                          BoxShadow(
+                            color: AppColors.gold.withValues(alpha: 0.35),
+                            blurRadius: 6,
+                          ),
+                        ]
+                      : null,
+                ),
+              );
+            }),
+          ),
         ),
       ],
     );
