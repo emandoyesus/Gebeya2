@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../providers/cart_provider.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -28,7 +30,16 @@ class _CartScreenState extends State<CartScreen> {
 
   void _applyCoupon(CartProvider cart) {
     final code = _couponController.text.trim();
-    if (code.isEmpty) return;
+    if (code.isEmpty) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter a promo code first, such as GEBEYA10.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
 
     final success = cart.applyCoupon(code);
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -78,6 +89,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
+                    fontFeatures: AppTypography.tabularFeatures,
                     color: isDark ? AppColors.primaryLight : AppColors.primary,
                   ),
                 ),
@@ -131,24 +143,76 @@ class _CartScreenState extends State<CartScreen> {
                 widget.onNavigateTab?.call(0); // Navigate to Home (index 0)
               },
             )
-          : Column(
-              children: [
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length + 1, // items + promo code section
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index < items.length) {
-                        final item = items[index];
-                        return _buildCartItemCard(context, item, cart, isDark);
-                      }
-                      return _buildPromoSection(context, cart, isDark);
-                    },
-                  ),
-                ),
-                _buildCheckoutBar(context, cart, isDark),
-              ],
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final isTwoPane = constraints.maxWidth >= AppLayout.twoPaneBreakpoint;
+                if (isTwoPane) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: AdaptiveCenteredContainer(
+                      maxWidth: AppLayout.maxSplitWidth,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: items.length,
+                              separatorBuilder: (_, __) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                return _buildCartItemCard(
+                                  context,
+                                  items[index],
+                                  cart,
+                                  isDark,
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 24),
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              children: [
+                                _buildPromoSection(context, cart, isDark),
+                                const SizedBox(height: 16),
+                                _buildCheckoutBar(
+                                  context,
+                                  cart,
+                                  isDark,
+                                  asCard: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: [
+                    Expanded(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: items.length + 1, // items + promo code section
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          if (index < items.length) {
+                            final item = items[index];
+                            return _buildCartItemCard(context, item, cart, isDark);
+                          }
+                          return _buildPromoSection(context, cart, isDark);
+                        },
+                      ),
+                    ),
+                    _buildCheckoutBar(context, cart, isDark),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -242,6 +306,7 @@ class _CartScreenState extends State<CartScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
+                        fontFeatures: AppTypography.tabularFeatures,
                         color: isDark ? AppColors.primaryLight : AppColors.primary,
                       ),
                     ),
@@ -280,6 +345,7 @@ class _CartScreenState extends State<CartScreen> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
+                                  fontFeatures: AppTypography.tabularFeatures,
                                 ),
                               ),
                             ),
@@ -328,10 +394,10 @@ class _CartScreenState extends State<CartScreen> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_offer_outlined,
                 size: 18,
-                color: AppColors.accent,
+                color: isDark ? AppColors.accent : AppColors.goldOnLight,
               ),
               const SizedBox(width: 8),
               const Text(
@@ -393,7 +459,8 @@ class _CartScreenState extends State<CartScreen> {
                     buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                     textCapitalization: TextCapitalization.characters,
                     decoration: const InputDecoration(
-                      hintText: 'Promo code (e.g. GEBEYA10)',
+                      labelText: 'Promo code',
+                      hintText: 'e.g. GEBEYA10',
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 14,
@@ -408,7 +475,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   ),
-                  child: const Text('Apply'),
+                  child: const Text('Apply Code'),
                 ),
               ],
             ),
@@ -420,25 +487,34 @@ class _CartScreenState extends State<CartScreen> {
   Widget _buildCheckoutBar(
     BuildContext context,
     CartProvider cart,
-    bool isDark,
-  ) {
+    bool isDark, {
+    bool asCard = false,
+  }) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF030806).withValues(alpha: isDark ? 0.50 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
+      decoration: asCard
+          ? BoxDecoration(
+              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+              ),
+            )
+          : BoxDecoration(
+              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF030806).withValues(alpha: isDark ? 0.50 : 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -3),
+                ),
+              ],
+            ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -458,7 +534,11 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 Text(
                   '${_currencyFormat.format(cart.subtotal)} ETB',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontFeatures: AppTypography.tabularFeatures,
+                  ),
                 ),
               ],
             ),
@@ -481,6 +561,7 @@ class _CartScreenState extends State<CartScreen> {
                       color: AppColors.success,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
+                      fontFeatures: AppTypography.tabularFeatures,
                     ),
                   ),
                 ],
@@ -507,6 +588,7 @@ class _CartScreenState extends State<CartScreen> {
                     color: cart.shippingFee == 0 ? AppColors.success : null,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
+                    fontFeatures: AppTypography.tabularFeatures,
                   ),
                 ),
               ],
@@ -526,7 +608,11 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 Text(
                   '${_currencyFormat.format(cart.taxAmount)} ETB',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontFeatures: AppTypography.tabularFeatures,
+                  ),
                 ),
               ],
             ),
@@ -546,6 +632,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
+                    fontFeatures: AppTypography.tabularFeatures,
                     color: isDark ? AppColors.primaryLight : AppColors.primary,
                   ),
                 ),

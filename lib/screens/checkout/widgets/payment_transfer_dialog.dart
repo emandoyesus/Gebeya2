@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 import '../../../models/order.dart';
 
 class PaymentTransferDialog extends StatefulWidget {
@@ -137,10 +139,11 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${widget.amount.toStringAsFixed(2)} ETB',
+                      '${NumberFormat('#,##0.00').format(widget.amount)} ETB',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
+                        fontFeatures: AppTypography.tabularFeatures,
                         color: brandColor,
                       ),
                     ),
@@ -164,7 +167,7 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Step 1: Transfer payment to store account',
+                      'Step 1: Send the exact amount to this account',
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 10),
@@ -183,7 +186,7 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
 
               // Step 2: Input Transaction reference
               const Text(
-                'Step 2: Enter Transaction ID / Reference',
+                'Step 2: Enter your SMS confirmation reference',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
@@ -252,7 +255,7 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                         }
                       },
                       child: const Text(
-                        'Confirm Payment',
+                        'Confirm & Place Order',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -284,7 +287,11 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
               ),
               Text(
                 value,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: AppTypography.tabularFeatures,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -298,7 +305,7 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Copied $value to clipboard!'),
+                content: Text('Copied $label ($value).'),
                 duration: const Duration(milliseconds: 1200),
                 behavior: SnackBarBehavior.floating,
               ),

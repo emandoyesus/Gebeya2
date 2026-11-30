@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/order.dart';
 import '../../models/shipping_address.dart';
 import '../../providers/auth_provider.dart';
@@ -76,7 +78,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = context.read<CartProvider>();
     if (cart.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Your cart is empty!')),
+        const SnackBar(
+          content: Text('Your cart is empty. Add an item before checking out.'),
+        ),
       );
       return;
     }
@@ -188,33 +192,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final finalTotal =
         (cart.subtotal - cart.discountAmount) + finalShipping + cart.taxAmount;
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      appBar: AppBar(
-        title: const Text('Checkout'),
-      ),
-      bottomNavigationBar: _buildBottomBar(context, finalTotal, isDark),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
+    final isWide = MediaQuery.sizeOf(context).width >= AppLayout.checkoutTwoPaneBreakpoint;
+
+    final leftSections = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Delivery Address Card
+        _buildSectionHeader('1. Delivery Address', Icons.location_on_outlined),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkCard : AppColors.lightCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            ),
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Delivery Address Card
-              _buildSectionHeader('1. Delivery Address', Icons.location_on_outlined),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                  ),
-                ),
-                child: Column(
-                  children: [
                     TextFormField(
                       controller: _nameController,
                       maxLength: 60,
@@ -259,7 +255,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     DropdownButtonFormField<String>(
                       value: _selectedSubcity,
                       decoration: const InputDecoration(
-                        labelText: 'Subcity / Area',
+                        labelText: 'Subcity',
                         prefixIcon: Icon(Icons.map_outlined),
                       ),
                       items: _subcities.map((sc) {
@@ -275,6 +271,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       maxLength: 140,
                       decoration: const InputDecoration(
                         labelText: 'Street Address & Landmark',
+                        hintText: 'e.g. Near Medhanialem Church, Bole',
                         prefixIcon: Icon(Icons.home_outlined),
                         counterText: '',
                       ),
@@ -453,7 +450,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
 
               const SizedBox(height: 24),
+            ],
+          );
 
+    final summarySection = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
               // 4. Order Summary Preview
               _buildSectionHeader('4. Order Summary', Icons.receipt_long_outlined),
               const SizedBox(height: 12),
@@ -472,7 +474,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Items (${cart.itemCount})'),
-                        Text('${_currencyFormat.format(cart.subtotal)} ETB'),
+                        Text(
+                          '${_currencyFormat.format(cart.subtotal)} ETB',
+                          style: const TextStyle(
+                            fontFeatures: AppTypography.tabularFeatures,
+                          ),
+                        ),
                       ],
                     ),
                     if (cart.discountAmount > 0) ...[
@@ -489,6 +496,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             style: const TextStyle(
                               color: AppColors.success,
                               fontWeight: FontWeight.w700,
+                              fontFeatures: AppTypography.tabularFeatures,
                             ),
                           ),
                         ],
@@ -506,6 +514,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           style: TextStyle(
                             color: finalShipping == 0 ? AppColors.success : null,
                             fontWeight: FontWeight.w600,
+                            fontFeatures: AppTypography.tabularFeatures,
                           ),
                         ),
                       ],
@@ -515,7 +524,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('VAT (15%)'),
-                        Text('${_currencyFormat.format(cart.taxAmount)} ETB'),
+                        Text(
+                          '${_currencyFormat.format(cart.taxAmount)} ETB',
+                          style: const TextStyle(
+                            fontFeatures: AppTypography.tabularFeatures,
+                          ),
+                        ),
                       ],
                     ),
                     const Divider(height: 20),
@@ -534,6 +548,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
+                            fontFeatures: AppTypography.tabularFeatures,
                             color: activeAccent,
                           ),
                         ),
@@ -542,9 +557,45 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ],
                 ),
               ),
-
+              if (isWide) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: _buildPlaceOrderButton(isDark),
+                ),
+              ],
               const SizedBox(height: 32),
             ],
+          );
+
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      appBar: AppBar(
+        title: const Text('Checkout'),
+      ),
+      bottomNavigationBar: isWide ? null : _buildBottomBar(context, finalTotal, isDark),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(isWide ? 24.0 : 16.0),
+        child: AdaptiveCenteredContainer(
+          maxWidth: AppLayout.maxSplitWidth,
+          child: Form(
+            key: _formKey,
+            child: isWide
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 7, child: leftSections),
+                      const SizedBox(width: 24),
+                      Expanded(flex: 5, child: summarySection),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      leftSections,
+                      summarySection,
+                    ],
+                  ),
           ),
         ),
       ),
@@ -552,17 +603,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
-        Icon(icon, size: 20, color: AppColors.accent),
+        Icon(
+          icon,
+          size: 20,
+          color: isDark ? AppColors.accent : AppColors.goldOnLight,
+        ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.2,
-          ),
+          style: AppTypography.sectionHeading(context),
         ),
       ],
     );
@@ -656,6 +708,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
+                      fontFeatures: AppTypography.tabularFeatures,
                       color: isDark ? AppColors.primaryLight : AppColors.primary,
                     ),
                   ),
@@ -665,38 +718,42 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(width: 14),
             Expanded(
               flex: 2,
-              child: ElevatedButton(
-                onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: _isPlacingOrder
-                    ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: isDark ? AppColors.onGold : AppColors.goldLight,
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.check_circle_outline, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            _selectedPaymentMethod == PaymentMethodType.telebirr ||
-                                    _selectedPaymentMethod == PaymentMethodType.cbeBirr
-                                ? 'Continue to Payment'
-                                : 'Place Order',
-                          ),
-                        ],
-                      ),
-              ),
+              child: _buildPlaceOrderButton(isDark),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildPlaceOrderButton(bool isDark) {
+    return ElevatedButton(
+      onPressed: _isPlacingOrder ? null : _handlePlaceOrder,
+      style: ElevatedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+      ),
+      child: _isPlacingOrder
+          ? SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: isDark ? AppColors.onGold : AppColors.goldLight,
+              ),
+            )
+          : Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.check_circle_outline, size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  _selectedPaymentMethod == PaymentMethodType.telebirr ||
+                          _selectedPaymentMethod == PaymentMethodType.cbeBirr
+                      ? 'Continue to Payment'
+                      : 'Place Order',
+                ),
+              ],
+            ),
     );
   }
 }

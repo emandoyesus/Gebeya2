@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/order.dart';
 import '../profile/order_detail_screen.dart';
 import '../profile/widgets/digital_tax_receipt_dialog.dart';
@@ -25,12 +27,15 @@ class OrderSuccessScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24),
+              child: AdaptiveCenteredContainer(
+                maxWidth: AppLayout.maxSuccessWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: 12),
 
                 // Animated celebration icon
                 TweenAnimationBuilder<double>(
@@ -79,7 +84,8 @@ class OrderSuccessScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
+                    letterSpacing: -0.4,
+                    height: 1.22,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -89,6 +95,8 @@ class OrderSuccessScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
+                    height: 1.4,
+                    fontFamilyFallback: AppTypography.ethiopicFallbacks,
                     color: isDark ? AppColors.primaryLight : AppColors.primary,
                   ),
                 ),
@@ -123,6 +131,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
+                              fontFeatures: AppTypography.tabularFeatures,
                             ),
                           ),
                         ],
@@ -167,6 +176,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
+                              fontFeatures: AppTypography.tabularFeatures,
                             ),
                           ),
                         ],
@@ -187,6 +197,7 @@ class OrderSuccessScreen extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
+                              fontFeatures: AppTypography.tabularFeatures,
                               color: isDark
                                   ? AppColors.primaryLight
                                   : AppColors.primary,
@@ -198,7 +209,7 @@ class OrderSuccessScreen extends StatelessWidget {
                   ),
                 ),
 
-                const Spacer(),
+                const SizedBox(height: 28),
 
                 // Actions
                 SizedBox(
@@ -239,7 +250,9 @@ class OrderSuccessScreen extends StatelessWidget {
                     child: const Text('Continue Shopping'),
                   ),
                 ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

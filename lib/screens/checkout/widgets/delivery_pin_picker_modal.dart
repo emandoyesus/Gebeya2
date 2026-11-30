@@ -290,11 +290,12 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
                           ),
                           Text(
                             'Select a nearby landmark so your courier can find you easily',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -304,6 +305,7 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded),
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -359,10 +361,10 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Icon(
+                      Icon(
                         Icons.location_on_rounded,
                         size: 38,
-                        color: AppColors.gold,
+                        color: isDark ? AppColors.gold : AppColors.goldOnLight,
                       ),
                     ],
                   ),
