@@ -34,6 +34,11 @@ class EmptyStateWidget extends StatelessWidget {
                 color: (isDark ? AppColors.primaryLight : AppColors.primary)
                     .withValues(alpha: 0.12),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: (isDark ? AppColors.primaryLight : AppColors.primary)
+                      .withValues(alpha: 0.25),
+                  width: 1.5,
+                ),
               ),
               child: Icon(
                 icon,

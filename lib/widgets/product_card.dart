@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_typography.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/wishlist_provider.dart';
@@ -176,10 +177,10 @@ class ProductCard extends StatelessWidget {
                         // Rating & Reviews
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.star_rounded,
                               size: 15,
-                              color: AppColors.gold,
+                              color: isDark ? AppColors.gold : AppColors.goldOnLight,
                             ),
                             const SizedBox(width: 3),
                             Text(
@@ -187,6 +188,7 @@ class ProductCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
+                                fontFeatures: AppTypography.tabularFeatures,
                                 color: isDark ? AppColors.gold : AppColors.primary,
                               ),
                             ),
@@ -195,6 +197,7 @@ class ProductCard extends StatelessWidget {
                               '(${product.reviewCount})',
                               style: TextStyle(
                                 fontSize: 10,
+                                fontFeatures: AppTypography.tabularFeatures,
                                 color: isDark
                                     ? AppColors.darkTextMuted
                                     : AppColors.lightTextMuted,
@@ -212,7 +215,9 @@ class ProductCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            height: 1.2,
+                            height: 1.28,
+                            letterSpacing: isDark ? 0.08 : 0.0,
+                            fontFamilyFallback: AppTypography.ethiopicFallbacks,
                             color: isDark
                                 ? AppColors.darkTextPrimary
                                 : AppColors.lightTextPrimary,
