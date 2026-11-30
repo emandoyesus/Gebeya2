@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../providers/auth_provider.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -128,9 +130,11 @@ class _AuthScreenState extends State<AuthScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
+          child: AdaptiveCenteredContainer(
+            maxWidth: AppLayout.maxFormWidth,
+            child: Form(
+              key: _formKey,
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Branded Header
@@ -158,8 +162,10 @@ class _AuthScreenState extends State<AuthScreen> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w900,
-                              letterSpacing: -0.5,
+                              letterSpacing: isDark ? -0.35 : -0.45,
+                              height: 1.15,
                               color: activeAccent,
+                              fontFamilyFallback: AppTypography.ethiopicFallbacks,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -168,6 +174,12 @@ class _AuthScreenState extends State<AuthScreen> {
                             decoration: BoxDecoration(
                               color: AppColors.gold,
                               borderRadius: BorderRadius.circular(6),
+                              border: isDark
+                                  ? null
+                                  : Border.all(
+                                      color: AppColors.goldOnLight.withValues(alpha: 0.45),
+                                      width: 1,
+                                    ),
                             ),
                             child: const Text(
                               'ገበያ',
@@ -175,6 +187,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.onGold,
+                                fontFamilyFallback: AppTypography.ethiopicFallbacks,
                               ),
                             ),
                           ),
@@ -338,7 +351,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     maxLength: 140,
                     buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                     decoration: const InputDecoration(
-                      labelText: 'Street / Landmark (አካባቢ / መለያ ቦታ)',
+                      labelText: 'Street / Landmark (Optional)',
                       hintText: 'e.g. Near Medhanialem Church',
                       prefixIcon: Icon(Icons.home_outlined),
                     ),
@@ -368,6 +381,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     labelText: 'Password',
+                    helperText: _isSignUp ? 'At least 6 characters' : null,
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -375,6 +389,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
                       ),
+                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
@@ -445,6 +460,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),
