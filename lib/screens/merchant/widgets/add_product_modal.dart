@@ -211,6 +211,7 @@ class _AddProductModalState extends State<AddProductModal> {
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded),
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -290,8 +291,9 @@ class _AddProductModalState extends State<AddProductModal> {
                               if (val == null || val.trim().isEmpty) {
                                 return 'Enter a price';
                               }
-                              if (double.tryParse(val.trim()) == null) {
-                                return 'Enter a valid amount';
+                              final parsed = double.tryParse(val.trim());
+                              if (parsed == null || parsed <= 0) {
+                                return 'Enter a price greater than 0';
                               }
                               return null;
                             },
@@ -307,6 +309,18 @@ class _AddProductModalState extends State<AddProductModal> {
                               hintText: 'e.g. 2200',
                               prefixIcon: Icon(Icons.discount_outlined),
                             ),
+                            validator: (val) {
+                              if (val == null || val.trim().isEmpty) return null;
+                              final parsed = double.tryParse(val.trim());
+                              if (parsed == null) {
+                                return 'Enter a valid amount';
+                              }
+                              final salePrice = double.tryParse(_priceController.text.trim());
+                              if (salePrice != null && parsed <= salePrice) {
+                                return 'Must be higher than sale price';
+                              }
+                              return null;
+                            },
                           ),
                         ),
                       ],
@@ -320,6 +334,7 @@ class _AddProductModalState extends State<AddProductModal> {
                       decoration: const InputDecoration(
                         labelText: 'Image URL (Optional)',
                         hintText: 'https://images.unsplash.com/...',
+                        helperText: 'Leave blank to use a default product photo',
                         prefixIcon: Icon(Icons.image_outlined),
                       ),
                     ),

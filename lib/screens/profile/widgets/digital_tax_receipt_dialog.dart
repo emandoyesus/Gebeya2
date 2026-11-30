@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 import '../../../models/order.dart';
 
 class DigitalTaxReceiptDialog extends StatelessWidget {
@@ -113,6 +114,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                             'የሽያጭ ደረሰኝ (15% VAT Included)',
                             style: TextStyle(
                               fontSize: 11,
+                              fontFamilyFallback: AppTypography.ethiopicFallbacks,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
                           ),
@@ -163,6 +165,12 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: AppColors.accent,
                                   borderRadius: BorderRadius.circular(4),
+                                  border: isDark
+                                      ? null
+                                      : Border.all(
+                                          color: AppColors.goldOnLight.withValues(alpha: 0.45),
+                                          width: 1,
+                                        ),
                                 ),
                                 child: const Text(
                                   'ገበያ',
@@ -228,7 +236,11 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                           children: [
                             Text(
                               '${item.quantity}x ',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                                fontFeatures: AppTypography.tabularFeatures,
+                              ),
                             ),
                             Expanded(
                               child: Column(
@@ -251,7 +263,11 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                             ),
                             Text(
                               '${currency.format(item.totalPrice)} ETB',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: AppTypography.tabularFeatures,
+                              ),
                             ),
                           ],
                         ),
@@ -291,6 +307,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
+                            fontFeatures: AppTypography.tabularFeatures,
                             color: activeAccent,
                           ),
                         ),
@@ -386,6 +403,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+                fontFeatures: AppTypography.tabularFeatures,
                 color: valueColor,
               ),
             ),

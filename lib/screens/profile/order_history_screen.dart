@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../providers/order_provider.dart';
 import '../../widgets/empty_state_widget.dart';
 import 'order_detail_screen.dart';
@@ -28,12 +30,19 @@ class OrderHistoryScreen extends StatelessWidget {
               title: 'No orders yet',
               subtitle: 'When you place an order, it will appear here for easy tracking.',
             )
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: orders.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+          : AdaptiveCenteredContainer(
+              maxWidth: AppLayout.maxSingleColumnWidth,
+              child: ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: orders.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final order = orders[index];
+                final statusColor = AppColors.forOrderStatus(
+                  order.status,
+                  isDark: isDark,
+                );
+                final statusIcon = AppColors.iconForOrderStatus(order.status);
                 return InkWell(
                   onTap: () {
                     Navigator.push(
@@ -64,6 +73,7 @@ class OrderHistoryScreen extends StatelessWidget {
                               style: const TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
+                                fontFeatures: AppTypography.tabularFeatures,
                               ),
                             ),
                             Container(
@@ -72,21 +82,26 @@ class OrderHistoryScreen extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: (isDark
-                                        ? AppColors.primaryLight
-                                        : AppColors.primary)
-                                    .withValues(alpha: 0.12),
+                                color: statusColor.withValues(alpha: isDark ? 0.15 : 0.12),
                                 borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                order.statusDisplay,
-                                style: TextStyle(
-                                  color: isDark
-                                      ? AppColors.primaryLight
-                                      : AppColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
+                                border: Border.all(
+                                  color: statusColor.withValues(alpha: 0.35),
                                 ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(statusIcon, size: 13, color: statusColor),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    order.statusDisplay,
+                                    style: TextStyle(
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -109,6 +124,7 @@ class OrderHistoryScreen extends StatelessWidget {
                               '${order.items.length} ${order.items.length == 1 ? "item" : "items"}',
                               style: TextStyle(
                                 fontSize: 13,
+                                fontFeatures: AppTypography.tabularFeatures,
                                 color: isDark
                                     ? AppColors.darkTextSecondary
                                     : AppColors.lightTextSecondary,
@@ -119,6 +135,7 @@ class OrderHistoryScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
+                                fontFeatures: AppTypography.tabularFeatures,
                                 color: isDark
                                     ? AppColors.primaryLight
                                     : AppColors.primary,
@@ -131,6 +148,7 @@ class OrderHistoryScreen extends StatelessWidget {
                   ),
                 );
               },
+              ),
             ),
     );
   }

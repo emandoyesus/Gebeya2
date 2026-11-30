@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
@@ -202,8 +204,10 @@ class ProfileScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 12.0, bottom: 100.0),
-        child: Column(
-          children: [
+        child: AdaptiveCenteredContainer(
+          maxWidth: AppLayout.maxSingleColumnWidth,
+          child: Column(
+            children: [
             // User Header Card
             Container(
               padding: const EdgeInsets.all(20),
@@ -321,6 +325,7 @@ class ProfileScreen extends StatelessWidget {
                     '$orderCount',
                     orderCount == 1 ? 'Order' : 'Orders',
                     Icons.receipt_long_rounded,
+                    isDark ? AppColors.gold : AppColors.goldOnLight,
                     () {
                       Navigator.push(
                         context,
@@ -336,6 +341,7 @@ class ProfileScreen extends StatelessWidget {
                     '$wishlistCount',
                     'Saved',
                     Icons.favorite_rounded,
+                    isDark ? AppColors.errorDark : AppColors.errorOnLight,
                     () {
                       onNavigateTab?.call(2); // Wishlist is index 2
                     },
@@ -346,6 +352,7 @@ class ProfileScreen extends StatelessWidget {
                     '$cartCount',
                     'In Cart',
                     Icons.shopping_bag_rounded,
+                    isDark ? AppColors.successDark : AppColors.primary,
                     () {
                       onNavigateTab?.call(1); // Cart is index 1
                     },
@@ -447,7 +454,10 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: const Icon(Icons.storefront_rounded, color: AppColors.accent),
+                  leading: Icon(
+                    Icons.storefront_rounded,
+                    color: isDark ? AppColors.accent : AppColors.goldOnLight,
+                  ),
                   title: Row(
                     children: [
                       const Text(
@@ -458,7 +468,8 @@ class ProfileScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.accent.withValues(alpha: 0.15),
+                          color: (isDark ? AppColors.accent : AppColors.goldOnLight)
+                              .withValues(alpha: isDark ? 0.15 : 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -686,7 +697,7 @@ class ProfileScreen extends StatelessWidget {
                   SwitchListTile(
                     secondary: Icon(
                       isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                      color: AppColors.accent,
+                      color: isDark ? AppColors.accent : AppColors.goldOnLight,
                     ),
                     title: const Text(
                       'Dark Mode',
@@ -706,7 +717,10 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.language_rounded),
+                    leading: Icon(
+                      Icons.language_rounded,
+                      color: isDark ? AppColors.infoDark : AppColors.infoOnLight,
+                    ),
                     title: const Text(
                       'Language / ቋንቋ',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -730,7 +744,10 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: const Icon(Icons.help_outline_rounded),
+                    leading: Icon(
+                      Icons.help_outline_rounded,
+                      color: isDark ? AppColors.successDark : AppColors.successOnLight,
+                    ),
                     title: const Text(
                       'Help & Customer Support',
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -834,6 +851,12 @@ class ProfileScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.accent,
                         borderRadius: BorderRadius.circular(6),
+                        border: isDark
+                            ? null
+                            : Border.all(
+                                color: AppColors.goldOnLight.withValues(alpha: 0.45),
+                                width: 1,
+                              ),
                       ),
                       child: const Text(
                         'ገበያ',
@@ -841,6 +864,7 @@ class ProfileScreen extends StatelessWidget {
                           fontSize: 10,
                           fontWeight: FontWeight.w800,
                           color: AppColors.onGold,
+                          fontFamilyFallback: AppTypography.ethiopicFallbacks,
                         ),
                       ),
                     ),
@@ -858,6 +882,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
           ],
+          ),
         ),
       ),
     );
@@ -868,6 +893,7 @@ class ProfileScreen extends StatelessWidget {
     String value,
     String label,
     IconData icon,
+    Color roleColor,
     VoidCallback onTap,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -888,10 +914,18 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16.0),
             child: Column(
               children: [
-                Icon(
-                  icon,
-                  size: 24,
-                  color: isDark ? AppColors.primaryLight : AppColors.primary,
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: roleColor.withValues(alpha: isDark ? 0.15 : 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: roleColor,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -899,6 +933,7 @@ class ProfileScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
+                    fontFeatures: AppTypography.tabularFeatures,
                   ),
                 ),
                 const SizedBox(height: 2),

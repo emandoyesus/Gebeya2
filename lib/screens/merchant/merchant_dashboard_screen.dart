@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/order.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
@@ -94,11 +96,15 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.storefront_rounded, color: AppColors.accent, size: 22),
-            SizedBox(width: 8),
-            Text('Merchant Operations'),
+            Icon(
+              Icons.storefront_rounded,
+              color: isDark ? AppColors.accent : AppColors.goldOnLight,
+              size: 22,
+            ),
+            const SizedBox(width: 8),
+            const Text('Merchant Operations'),
           ],
         ),
         actions: [
@@ -111,9 +117,11 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: AdaptiveCenteredContainer(
+          maxWidth: AppLayout.maxSplitWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Revenue & Metrics Overview
             Container(
               padding: const EdgeInsets.all(18),
@@ -180,7 +188,8 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                       color: Colors.white,
                       fontSize: 26,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: -0.5,
+                      letterSpacing: -0.4,
+                      fontFeatures: AppTypography.tabularFeatures,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -244,7 +253,9 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
               children: [
                 Text(
                   'Orders (${filteredOrders.length})',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  style: AppTypography.sectionHeading(context).copyWith(
+                    fontFeatures: AppTypography.tabularFeatures,
+                  ),
                 ),
                 Text(
                   'Tap to manage dispatch',
@@ -300,6 +311,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                 },
               ),
           ],
+          ),
         ),
       ),
     );
@@ -328,6 +340,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
+                fontFeatures: AppTypography.tabularFeatures,
                 color: color,
               ),
             ),
@@ -357,27 +370,8 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
   ) {
     final orderProvider = context.read<OrderProvider>();
 
-    Color statusColor;
-    switch (order.status) {
-      case OrderStatus.pending:
-        statusColor = AppColors.accentDark;
-        break;
-      case OrderStatus.confirmed:
-        statusColor = activeAccent;
-        break;
-      case OrderStatus.processing:
-        statusColor = AppColors.info;
-        break;
-      case OrderStatus.shipped:
-        statusColor = const Color(0xFFA78BFA);
-        break;
-      case OrderStatus.delivered:
-        statusColor = AppColors.success;
-        break;
-      case OrderStatus.cancelled:
-        statusColor = AppColors.error;
-        break;
-    }
+    final Color statusColor = AppColors.forOrderStatus(order.status, isDark: isDark);
+    final IconData statusIcon = AppColors.iconForOrderStatus(order.status);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -402,17 +396,24 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.14),
+                  color: statusColor.withValues(alpha: isDark ? 0.15 : 0.12),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                 ),
-                child: Text(
-                  order.statusDisplay,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: statusColor,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(statusIcon, size: 13, color: statusColor),
+                    const SizedBox(width: 4),
+                    Text(
+                      order.statusDisplay,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: statusColor,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -511,7 +512,11 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                 ),
                 Text(
                   '${_currencyFormat.format(order.total)} ETB',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                    fontFeatures: AppTypography.tabularFeatures,
+                  ),
                 ),
               ],
             ),

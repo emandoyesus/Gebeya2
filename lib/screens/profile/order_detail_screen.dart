@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
+import '../../constants/app_layout.dart';
+import '../../constants/app_typography.dart';
 import '../../models/order.dart';
 import '../../widgets/app_image.dart';
 import 'widgets/digital_tax_receipt_dialog.dart';
@@ -14,6 +16,8 @@ class OrderDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
+    final statusColor = AppColors.forOrderStatus(order.status, isDark: isDark);
+    final statusIcon = AppColors.iconForOrderStatus(order.status);
     final currencyFormat = NumberFormat('#,##0.00');
     final dateFormat = DateFormat('MMMM dd, yyyy • hh:mm a');
 
@@ -31,9 +35,11 @@ class OrderDetailScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: AdaptiveCenteredContainer(
+          maxWidth: AppLayout.maxSingleColumnWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Status Timeline Card
             Container(
               padding: const EdgeInsets.all(16),
@@ -63,16 +69,26 @@ class OrderDetailScreen extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: activeAccent.withValues(alpha: 0.15),
+                          color: statusColor.withValues(alpha: isDark ? 0.15 : 0.12),
                           borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          order.statusDisplay,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: activeAccent,
+                          border: Border.all(
+                            color: statusColor.withValues(alpha: 0.35),
                           ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(statusIcon, size: 13, color: statusColor),
+                            const SizedBox(width: 4),
+                            Text(
+                              order.statusDisplay,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: statusColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -97,9 +113,9 @@ class OrderDetailScreen extends StatelessWidget {
             const SizedBox(height: 18),
 
             // Ordered Items
-            const Text(
+            Text(
               'Items in this Order',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: AppTypography.sectionHeading(context),
             ),
             const SizedBox(height: 10),
             Container(
@@ -149,6 +165,7 @@ class OrderDetailScreen extends StatelessWidget {
                                 'Qty: ${item.quantity} • ${currencyFormat.format(item.product.price)} ETB each',
                                 style: TextStyle(
                                   fontSize: 12,
+                                  fontFeatures: AppTypography.tabularFeatures,
                                   color: isDark
                                       ? AppColors.darkTextMuted
                                       : AppColors.lightTextMuted,
@@ -162,6 +179,7 @@ class OrderDetailScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
+                            fontFeatures: AppTypography.tabularFeatures,
                           ),
                         ),
                       ],
@@ -174,9 +192,9 @@ class OrderDetailScreen extends StatelessWidget {
             const SizedBox(height: 18),
 
             // Delivery Address
-            const Text(
+            Text(
               'Delivery Address',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: AppTypography.sectionHeading(context),
             ),
             const SizedBox(height: 10),
             Container(
@@ -226,9 +244,9 @@ class OrderDetailScreen extends StatelessWidget {
             const SizedBox(height: 18),
 
             // Payment & Price Receipt Breakdown
-            const Text(
+            Text(
               'Payment Summary',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: AppTypography.sectionHeading(context),
             ),
             const SizedBox(height: 10),
             Container(
@@ -351,7 +369,12 @@ class OrderDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('Subtotal', style: TextStyle(fontSize: 13)),
-                      Text('${currencyFormat.format(order.subtotal)} ETB'),
+                      Text(
+                        '${currencyFormat.format(order.subtotal)} ETB',
+                        style: const TextStyle(
+                          fontFeatures: AppTypography.tabularFeatures,
+                        ),
+                      ),
                     ],
                   ),
                   if (order.discount > 0) ...[
@@ -368,6 +391,7 @@ class OrderDetailScreen extends StatelessWidget {
                           style: const TextStyle(
                             color: AppColors.success,
                             fontWeight: FontWeight.w700,
+                            fontFeatures: AppTypography.tabularFeatures,
                           ),
                         ),
                       ],
@@ -382,6 +406,9 @@ class OrderDetailScreen extends StatelessWidget {
                         order.shippingFee == 0
                             ? 'FREE'
                             : '${currencyFormat.format(order.shippingFee)} ETB',
+                        style: const TextStyle(
+                          fontFeatures: AppTypography.tabularFeatures,
+                        ),
                       ),
                     ],
                   ),
@@ -390,7 +417,12 @@ class OrderDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text('VAT (15%)', style: TextStyle(fontSize: 13)),
-                      Text('${currencyFormat.format(order.tax)} ETB'),
+                      Text(
+                        '${currencyFormat.format(order.tax)} ETB',
+                        style: const TextStyle(
+                          fontFeatures: AppTypography.tabularFeatures,
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(height: 20),
@@ -409,6 +441,7 @@ class OrderDetailScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
+                          fontFeatures: AppTypography.tabularFeatures,
                           color: activeAccent,
                         ),
                       ),
@@ -435,6 +468,7 @@ class OrderDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 20),
           ],
+          ),
         ),
       ),
     );
@@ -442,22 +476,23 @@ class OrderDetailScreen extends StatelessWidget {
 
   Widget _buildStatusStepper(OrderStatus status, bool isDark) {
     if (status == OrderStatus.cancelled) {
+      final cancelColor = isDark ? AppColors.errorDark : AppColors.errorOnLight;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.error.withValues(alpha: 0.12),
+          color: cancelColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+          border: Border.all(color: cancelColor.withValues(alpha: 0.3)),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.cancel_outlined, color: AppColors.error, size: 18),
-            SizedBox(width: 8),
+            Icon(Icons.cancel_outlined, color: cancelColor, size: 18),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'This order has been cancelled.',
                 style: TextStyle(
-                  color: AppColors.error,
+                  color: cancelColor,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -475,6 +510,9 @@ class OrderDetailScreen extends StatelessWidget {
     if (status == OrderStatus.shipped) activeIndex = 2;
     if (status == OrderStatus.delivered) activeIndex = 3;
 
+    final stepColor = AppColors.forOrderStatus(status, isDark: isDark);
+    final checkFg = isDark ? AppColors.onGold : Colors.white;
+
     return Row(
       children: List.generate(steps.length, (index) {
         final isCompleted = index <= activeIndex;
@@ -490,14 +528,13 @@ class OrderDetailScreen extends StatelessWidget {
                 height: 24,
                 decoration: BoxDecoration(
                   color: isCompleted
-                      ? (isDark ? AppColors.primaryLight : AppColors.primary)
+                      ? stepColor
                       : (isDark ? AppColors.darkElevated : AppColors.lightDivider),
                   shape: BoxShape.circle,
                   boxShadow: isCompleted
                       ? [
                           BoxShadow(
-                            color: (isDark ? AppColors.primaryLight : AppColors.primary)
-                                .withValues(alpha: 0.35),
+                            color: stepColor.withValues(alpha: 0.35),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -509,7 +546,7 @@ class OrderDetailScreen extends StatelessWidget {
                     isCompleted ? Icons.check : Icons.circle,
                     size: 14,
                     color: isCompleted
-                        ? (isDark ? AppColors.onGold : AppColors.goldLight)
+                        ? checkFg
                         : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                   ),
                 ),
@@ -521,7 +558,7 @@ class OrderDetailScreen extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     height: 3,
                     color: index < activeIndex
-                        ? (isDark ? AppColors.primaryLight : AppColors.primary)
+                        ? stepColor
                         : (isDark ? AppColors.darkElevated : AppColors.lightDivider),
                   ),
                 ),
