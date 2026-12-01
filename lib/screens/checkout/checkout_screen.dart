@@ -8,6 +8,7 @@ import '../../models/order.dart';
 import '../../models/shipping_address.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/location_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../services/api_service.dart';
 import 'order_success_screen.dart';
@@ -53,12 +54,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   void initState() {
     super.initState();
     final user = context.read<AuthProvider>().currentUser;
+    final location = context.read<LocationProvider>();
     _nameController = TextEditingController(text: user?.fullName ?? '');
     _phoneController = TextEditingController(text: user?.phoneNumber ?? '+251 9');
-    _streetController = TextEditingController(text: user?.defaultStreet ?? '');
+    _streetController = TextEditingController(
+      text: (user?.defaultStreet.isNotEmpty ?? false)
+          ? user!.defaultStreet
+          : (location.locationLabel ?? ''),
+    );
     _cityController = TextEditingController(text: user?.defaultCity ?? 'Addis Ababa');
     if (user != null && _subcities.contains(user.defaultSubcity)) {
       _selectedSubcity = user.defaultSubcity;
+    } else if (_subcities.contains(location.subcity)) {
+      _selectedSubcity = location.subcity;
     }
   }
 
