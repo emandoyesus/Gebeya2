@@ -28,6 +28,10 @@ class ProductCard extends StatelessWidget {
     final wishlistProvider = context.watch<WishlistProvider>();
     final isFav = wishlistProvider.isFavorite(product.id);
     final effectiveHeroTag = heroTag ?? 'prod_hero_${product.id}';
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1.0) >= 1.25;
+    final errorColor = AppColors.forError(isDark: isDark);
+    final onErrorColor = isDark ? AppColors.onGold : AppColors.lightSurface;
 
     return InkWell(
       onTap: onTap ??
@@ -69,6 +73,7 @@ class ProductCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         width: double.infinity,
                         height: double.infinity,
+                        cacheWidth: (240 * dpr).round(),
                       ),
                     ),
                   ),
@@ -82,15 +87,14 @@ class ProductCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
-                        color: AppColors.error,
+                        color: errorColor,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         '-${product.discountPercentage}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.badge(
+                          color: onErrorColor,
+                          fontSize: 11,
                         ),
                       ),
                     ),
@@ -134,7 +138,7 @@ class ProductCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? AppColors.darkElevated.withValues(alpha: 0.92)
-                                    : Colors.white.withValues(alpha: 0.92),
+                                    : AppColors.lightSurface.withValues(alpha: 0.92),
                                 shape: BoxShape.circle,
                                 border: isDark
                                     ? Border.all(color: AppColors.darkBorder, width: 1)
@@ -147,7 +151,7 @@ class ProductCard extends StatelessWidget {
                                       : Icons.favorite_border_rounded,
                                   size: 17,
                                   color: isFav
-                                      ? AppColors.error
+                                      ? errorColor
                                       : (isDark
                                           ? AppColors.darkTextSecondary
                                           : AppColors.lightTextMuted),
@@ -166,7 +170,7 @@ class ProductCard extends StatelessWidget {
             // Content
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: EdgeInsets.all(isLargeText ? 8.0 : 10.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -185,42 +189,37 @@ class ProductCard extends StatelessWidget {
                             const SizedBox(width: 3),
                             Text(
                               product.rating.toStringAsFixed(1),
-                              style: TextStyle(
-                                fontSize: 11,
+                              style: AppTypography.metadata(
+                                context,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                fontFeatures: AppTypography.tabularFeatures,
+                                tabular: true,
                                 color: isDark ? AppColors.gold : AppColors.primary,
                               ),
                             ),
                             const SizedBox(width: 3),
                             Text(
                               '(${product.reviewCount})',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontFeatures: AppTypography.tabularFeatures,
-                                color: isDark
-                                    ? AppColors.darkTextMuted
-                                    : AppColors.lightTextMuted,
+                              style: AppTypography.metadata(
+                                context,
+                                fontSize: 11.5,
+                                tabular: true,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: isLargeText ? 2 : 4),
 
                         // Title
                         Text(
                           product.name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: AppTypography.cardTitle(
+                            context,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             height: 1.28,
-                            letterSpacing: isDark ? 0.08 : 0.0,
-                            fontFamilyFallback: AppTypography.ethiopicFallbacks,
-                            color: isDark
-                                ? AppColors.darkTextPrimary
-                                : AppColors.lightTextPrimary,
                           ),
                         ),
                       ],
@@ -235,7 +234,7 @@ class ProductCard extends StatelessWidget {
                           child: PriceTag(
                             price: product.price,
                             originalPrice: product.originalPrice,
-                            fontSize: 12,
+                            fontSize: 13.5,
                           ),
                         ),
                         const SizedBox(width: 6),

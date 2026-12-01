@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 import '../../../widgets/app_image.dart';
 
 class HeroBannerItem {
@@ -93,7 +94,10 @@ class _HeroBannerState extends State<HeroBanner> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (mounted && TickerMode.of(context) && _pageController.hasClients) {
+      if (mounted &&
+          TickerMode.of(context) &&
+          !MediaQuery.disableAnimationsOf(context) &&
+          _pageController.hasClients) {
         final nextPage = (_currentPage + 1) % _banners.length;
         _pageController.animateToPage(
           nextPage,
@@ -115,21 +119,28 @@ class _HeroBannerState extends State<HeroBanner> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final isWide = screenWidth >= 720;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.8);
+    final bannerHeight = (isWide ? 225.0 : 185.0) + (textScale - 1.0) * 56.0;
 
     return Column(
       children: [
         SizedBox(
-          height: isWide ? 225 : 185,
+          height: bannerHeight,
           child: PageView.builder(
             controller: _pageController,
             onPageChanged: (index) => setState(() => _currentPage = index),
             itemCount: _banners.length,
             itemBuilder: (context, index) {
               final banner = _banners[index];
-              return InkWell(
-                onTap: () => _handleBannerTap(index),
-                borderRadius: BorderRadius.circular(20),
+              return Semantics(
+                button: true,
+                label:
+                    '${banner.tag}: ${banner.title}. ${banner.subtitle} ${banner.ctaText}',
+                child: InkWell(
+                  onTap: () => _handleBannerTap(index),
+                  borderRadius: BorderRadius.circular(20),
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
@@ -213,11 +224,10 @@ class _HeroBannerState extends State<HeroBanner> {
                                 ),
                                 child: Text(
                                   banner.tag,
-                                  style: const TextStyle(
+                                  style: AppTypography.badge(
                                     color: AppColors.onGold,
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.8,
+                                    letterSpacing: 0.7,
                                   ),
                                 ),
                               ),
@@ -228,18 +238,7 @@ class _HeroBannerState extends State<HeroBanner> {
                                     banner.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: AppColors.darkTextPrimary,
-                                      fontSize: isWide ? 22 : 18,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.3,
-                                      shadows: const [
-                                        Shadow(
-                                          color: Color(0xFF030806),
-                                          blurRadius: 4,
-                                        ),
-                                      ],
-                                    ),
+                                    style: AppTypography.heroTitle(isWide: isWide),
                                   ),
                                   const SizedBox(height: 4),
                                   ConstrainedBox(
@@ -248,17 +247,7 @@ class _HeroBannerState extends State<HeroBanner> {
                                       banner.subtitle,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: AppColors.darkTextSecondary.withValues(alpha: 0.95),
-                                        fontSize: isWide ? 14 : 12,
-                                        height: 1.35,
-                                        shadows: const [
-                                          Shadow(
-                                            color: Color(0xFF030806),
-                                            blurRadius: 3,
-                                          ),
-                                        ],
-                                      ),
+                                      style: AppTypography.heroSubtitle(isWide: isWide),
                                     ),
                                   ),
                                 ],
@@ -270,11 +259,10 @@ class _HeroBannerState extends State<HeroBanner> {
                                       banner.ctaText,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: AppTypography.badge(
                                         color: AppColors.gold,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: 0.5,
+                                        fontSize: 12.5,
+                                        letterSpacing: 0.4,
                                       ),
                                     ),
                                   ),
@@ -293,11 +281,12 @@ class _HeroBannerState extends State<HeroBanner> {
                     ),
                   ),
                 ),
+                ),
               );
             },
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 4),
         // Indicators
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -306,26 +295,53 @@ class _HeroBannerState extends State<HeroBanner> {
             mainAxisSize: MainAxisSize.min,
             children: List.generate(_banners.length, (index) {
               final isCurrent = index == _currentPage;
-              return AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: isCurrent ? 24 : 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: isCurrent
-                      ? (isDark ? AppColors.gold : AppColors.primary)
-                      : (isDark
-                          ? AppColors.darkBorder
-                          : AppColors.lightTextMuted.withValues(alpha: 0.4)),
-                  borderRadius: BorderRadius.circular(3),
-                  boxShadow: isCurrent && isDark
-                      ? [
-                          BoxShadow(
-                            color: AppColors.gold.withValues(alpha: 0.35),
-                            blurRadius: 6,
-                          ),
-                        ]
-                      : null,
+              return Semantics(
+                button: true,
+                selected: isCurrent,
+                label: 'Slide ${index + 1} of ${_banners.length}: ${_banners[index].title}',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    if (!_pageController.hasClients) return;
+                    if (disableAnimations) {
+                      _pageController.jumpToPage(index);
+                    } else {
+                      _pageController.animateToPage(
+                        index,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
+                  },
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 32, minHeight: 28),
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: isCurrent ? 24 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: isCurrent
+                              ? (isDark ? AppColors.gold : AppColors.primary)
+                              : (isDark
+                                  ? AppColors.darkBorder
+                                  : AppColors.lightTextMuted.withValues(alpha: 0.4)),
+                          borderRadius: BorderRadius.circular(3),
+                          boxShadow: isCurrent && isDark
+                              ? [
+                                  BoxShadow(
+                                    color: AppColors.gold.withValues(alpha: 0.35),
+                                    blurRadius: 6,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               );
             }),

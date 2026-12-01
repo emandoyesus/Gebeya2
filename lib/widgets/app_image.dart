@@ -6,6 +6,8 @@ class AppImage extends StatelessWidget {
   final BoxFit fit;
   final double? width;
   final double? height;
+  final int? cacheWidth;
+  final int? cacheHeight;
 
   const AppImage({
     super.key,
@@ -13,6 +15,8 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.width,
     this.height,
+    this.cacheWidth,
+    this.cacheHeight,
   });
 
   @override
@@ -20,6 +24,16 @@ class AppImage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final placeholderColor = isDark ? AppColors.darkCard : AppColors.lightDivider;
     final mutedIconColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+
+    final int? resolvedCacheWidth = cacheWidth ??
+        (cacheHeight == null && width != null && width!.isFinite
+            ? (width! * dpr).round()
+            : null);
+    final int? resolvedCacheHeight = cacheHeight ??
+        (resolvedCacheWidth == null && height != null && height!.isFinite
+            ? (height! * dpr).round()
+            : null);
 
     if (imageUrl.isEmpty) {
       return Container(
@@ -38,6 +52,8 @@ class AppImage extends StatelessWidget {
         width: width ?? double.infinity,
         height: height ?? double.infinity,
         fit: fit,
+        cacheWidth: resolvedCacheWidth,
+        cacheHeight: resolvedCacheHeight,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (wasSynchronouslyLoaded || frame != null) {
             return SizedBox.expand(child: child);

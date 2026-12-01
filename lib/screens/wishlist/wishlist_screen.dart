@@ -30,16 +30,15 @@ class WishlistScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.12),
+                  color: AppColors.forError(isDark: isDark).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   '${favorites.length}',
-                  style: const TextStyle(
+                  style: AppTypography.badge(
+                    color: AppColors.forError(isDark: isDark),
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: AppTypography.tabularFeatures,
-                    color: AppColors.error,
+                    letterSpacing: 0.0,
                   ),
                 ),
               ),
@@ -86,8 +85,10 @@ class WishlistScreen extends StatelessWidget {
                   return GridView.builder(
                     padding: const EdgeInsets.all(16.0),
                     itemCount: favorites.length,
-                    gridDelegate:
-                        AppLayout.productGridDelegate(constraints.maxWidth),
+                    gridDelegate: AppLayout.productGridDelegate(
+                      constraints.maxWidth,
+                      textScaler: MediaQuery.textScalerOf(context),
+                    ),
                     itemBuilder: (context, index) {
                       return ProductCard(
                         product: favorites[index],

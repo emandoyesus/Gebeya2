@@ -57,18 +57,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       _selectedSize = product.availableSizes.first;
     }
 
+    final categoryLabel = productProvider.categories
+            .where((c) => c.id == product.category)
+            .map((c) => c.name)
+            .firstOrNull ??
+        product.category.replaceAll('_', ' ');
+
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
         title: Text(
-          product.category.replaceAll('_', ' ').toUpperCase(),
-          style: const TextStyle(fontSize: 14, letterSpacing: 1.2),
+          categoryLabel,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
           IconButton(
             icon: Icon(
               isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: isFav ? AppColors.error : null,
+              color: isFav ? AppColors.forError(isDark: isDark) : null,
             ),
             tooltip: isFav ? 'Remove from wishlist' : 'Save to wishlist',
             onPressed: () {
@@ -141,10 +148,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     product.rating.toStringAsFixed(1),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                    style: AppTypography.metadata(
+                                      context,
                                       fontSize: 13,
-                                      fontFeatures: AppTypography.tabularFeatures,
+                                      fontWeight: FontWeight.w700,
+                                      tabular: true,
                                       color: isDark ? AppColors.gold : AppColors.primary,
                                     ),
                                   ),
@@ -157,12 +165,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 '${product.reviewCount} ${product.reviewCount == 1 ? 'review' : 'reviews'}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
+                                style: AppTypography.bodyCompact(
+                                  context,
                                   fontSize: 13,
-                                  fontFeatures: AppTypography.tabularFeatures,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
                                 ),
                               ),
                             ),
@@ -176,24 +181,24 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withValues(alpha: 0.12),
+                          color: AppColors.forSuccess(isDark: isDark).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.check_circle_rounded,
                               size: 14,
-                              color: AppColors.success,
+                              color: AppColors.forSuccess(isDark: isDark),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
                               'In Stock',
-                              style: TextStyle(
+                              style: AppTypography.badge(
+                                color: AppColors.forSuccess(isDark: isDark),
                                 fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.success,
+                                letterSpacing: 0.1,
                               ),
                             ),
                           ],
@@ -206,30 +211,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   // Title & Amharic subtitle
                   Text(
                     product.name,
-                    style: TextStyle(
+                    style: AppTypography.displayTitle(context).copyWith(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       height: 1.25,
-                      letterSpacing: isDark ? -0.3 : -0.4,
-                      fontFamilyFallback: AppTypography.ethiopicFallbacks,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary,
                     ),
                   ),
                   if (product.nameAmharic.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
                       product.nameAmharic,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        height: 1.4,
-                        fontFamilyFallback: AppTypography.ethiopicFallbacks,
-                        color: isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightTextSecondary,
-                      ),
+                      style: AppTypography.amharicSubtitle(context),
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -252,10 +244,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (product.availableColors.isNotEmpty) ...[
                     Text(
                       'Color: ${_selectedColor ?? ""}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.cardTitle(context),
                     ),
                     const SizedBox(height: 10),
                     Wrap(
@@ -287,10 +276,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   if (product.availableSizes.isNotEmpty) ...[
                     Text(
                       'Size / Option: ${_selectedSize ?? ""}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.cardTitle(context),
                     ),
                     const SizedBox(height: 10),
                     Wrap(
@@ -364,23 +350,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   width: 120,
                                   child: Text(
                                     entry.key,
-                                    style: TextStyle(
+                                    style: AppTypography.metadata(
+                                      context,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? AppColors.darkTextMuted
-                                          : AppColors.lightTextMuted,
                                     ),
                                   ),
                                 ),
                                 Expanded(
                                   child: Text(
                                     entry.value,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w500,
-                                      fontFeatures: AppTypography.tabularFeatures,
+                                    style: AppTypography.tabular(
+                                      AppTypography.bodyCompact(
+                                        context,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? AppColors.darkTextPrimary
+                                            : AppColors.lightTextPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -466,7 +454,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         const SizedBox(height: 14),
         SizedBox(
-          height: 286,
+          height: 286 +
+              AppLayout.textScaleExtraHeight(MediaQuery.textScalerOf(context)),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: related.length,
@@ -488,6 +477,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _buildImageGallery(Product product, bool isDark) {
     if (product.imageUrls.isEmpty) return const SizedBox();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return Column(
       children: [
@@ -496,7 +487,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: Hero(
             tag: widget.heroTag ?? 'prod_hero_${product.id}',
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 280),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) {
@@ -524,41 +517,53 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
                 final isSelected = index == _selectedImageIndex;
-                return GestureDetector(
-                  onTap: () => setState(() => _selectedImageIndex = index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
+                return Semantics(
+                  button: true,
+                  selected: isSelected,
+                  label: 'Product image ${index + 1} of ${product.imageUrls.length}',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isSelected
-                            ? (isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primary)
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: (isDark
-                                        ? AppColors.primaryLight
-                                        : AppColors.primary)
-                                    .withValues(alpha: 0.25),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: AppImage(
-                        imageUrl: product.imageUrls[index],
-                        fit: BoxFit.cover,
+                      onTap: () => setState(() => _selectedImageIndex = index),
+                      child: AnimatedContainer(
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isSelected
+                                ? (isDark
+                                    ? AppColors.primaryLight
+                                    : AppColors.primary)
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: (isDark
+                                            ? AppColors.primaryLight
+                                            : AppColors.primary)
+                                        .withValues(alpha: 0.25),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: AppImage(
+                            imageUrl: product.imageUrls[index],
+                            fit: BoxFit.cover,
+                            cacheWidth: (60 * dpr).round(),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -595,17 +600,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     _quantity > 1 ? () => setState(() => _quantity -= 1) : null,
               ),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
                 transitionBuilder: (child, animation) {
                   return ScaleTransition(scale: animation, child: child);
                 },
                 child: Text(
                   '$_quantity',
                   key: ValueKey<int>(_quantity),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
+                  style: AppTypography.metricValue(
+                    context,
                     fontSize: 16,
-                    fontFeatures: AppTypography.tabularFeatures,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -658,7 +665,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF030806).withValues(alpha: isDark ? 0.50 : 0.05),
+            color: AppColors.shadowDark.withValues(alpha: isDark ? 0.50 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, -3),
           ),

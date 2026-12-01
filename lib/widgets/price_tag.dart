@@ -1,6 +1,8 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_typography.dart';
 
 class PriceTag extends StatelessWidget {
   final double price;
@@ -24,6 +26,7 @@ class PriceTag extends StatelessWidget {
     final formatter = NumberFormat('#,##0.00');
     final formattedPrice = formatter.format(price);
     final hasDiscount = originalPrice != null && originalPrice! > price;
+    final strikeFontSize = math.max(11.0, fontSize * 0.85);
 
     if (isLarge) {
       return Wrap(
@@ -33,23 +36,21 @@ class PriceTag extends StatelessWidget {
         children: [
           Text(
             '$formattedPrice $currency',
-            style: TextStyle(
+            style: AppTypography.price(
+              context,
               fontSize: fontSize * 1.3,
-              fontWeight: FontWeight.w800,
-              color: isDark ? AppColors.gold : AppColors.primary,
-              letterSpacing: -0.3,
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           if (hasDiscount)
             Text(
               '${formatter.format(originalPrice!)} $currency',
               style: TextStyle(
-                fontSize: fontSize * 0.9,
+                fontSize: math.max(12.0, fontSize * 0.9),
                 fontWeight: FontWeight.w500,
                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 decoration: TextDecoration.lineThrough,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontFeatures: AppTypography.tabularFeatures,
+                fontFamilyFallback: AppTypography.ethiopicFallbacks,
               ),
             ),
         ],
@@ -64,12 +65,9 @@ class PriceTag extends StatelessWidget {
           '$formattedPrice $currency',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: AppTypography.price(
+            context,
             fontSize: fontSize,
-            fontWeight: FontWeight.w800,
-            color: isDark ? AppColors.gold : AppColors.primary,
-            letterSpacing: -0.3,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
         if (hasDiscount)
@@ -78,11 +76,12 @@ class PriceTag extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: fontSize * 0.75,
+              fontSize: strikeFontSize,
               fontWeight: FontWeight.w500,
               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               decoration: TextDecoration.lineThrough,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontFeatures: AppTypography.tabularFeatures,
+              fontFamilyFallback: AppTypography.ethiopicFallbacks,
             ),
           ),
       ],

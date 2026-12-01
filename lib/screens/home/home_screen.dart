@@ -3,12 +3,11 @@ import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
 import '../../constants/app_typography.dart';
-import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../widgets/empty_state_widget.dart';
+import '../../widgets/gebeya_logo.dart';
 import '../../widgets/product_card.dart';
-import '../checkout/widgets/delivery_pin_picker_modal.dart';
 import '../explore/explore_screen.dart';
 import 'widgets/category_chips.dart';
 import 'widgets/hero_banner.dart';
@@ -23,7 +22,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _guestSubcity = 'Bole';
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _productsSectionKey = GlobalKey();
 
@@ -47,35 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _openLocationPicker(BuildContext context, UserModel? user) {
-    final currentSubcity = user?.defaultSubcity ?? _guestSubcity;
-    DeliveryPinPickerModal.show(
-      context: context,
-      initialSubcity: currentSubcity,
-      onLocationSelected: (point) {
-        setState(() {
-          _guestSubcity = point.subcity;
-        });
-        if (user != null) {
-          context.read<AuthProvider>().updateProfile(
-            defaultSubcity: point.subcity,
-            defaultStreet: point.landmark,
-          );
-        }
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Delivery location updated to ${point.subcity} (${point.landmark}).',
-            ),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(milliseconds: 2000),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -83,84 +52,35 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = context.watch<AuthProvider>().currentUser;
     final featuredProducts = productProvider.featuredProducts;
     final filteredProducts = productProvider.filteredProducts;
+    final firstName = user?.fullName.trim().split(RegExp(r'\s+')).firstOrNull;
+    final greetingText = user == null
+        ? 'Hello, Welcome to Gebeya'
+        : (firstName != null && firstName.isNotEmpty
+            ? 'Welcome back, $firstName'
+            : 'Welcome back');
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
+        toolbarHeight: 64,
         titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
           children: [
-            Row(
-              children: [
-                Text(
-                  'Gebeya',
-                  style: AppTypography.brandWordmark(isDark: isDark),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: AppColors.gold,
-                    borderRadius: BorderRadius.circular(6),
-                    border: isDark
-                        ? null
-                        : Border.all(
-                            color: AppColors.goldOnLight.withValues(alpha: 0.45),
-                            width: 1,
-                          ),
-                  ),
-                  child: const Text(
-                    'ገበያ',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.onGold,
-                      fontFamilyFallback: AppTypography.ethiopicFallbacks,
-                    ),
-                  ),
-                ),
-              ],
+            const GebeyaLogo(
+              size: 44,
+              borderRadius: 11,
+              showWordmark: true,
             ),
-            const SizedBox(height: 2),
-            InkWell(
-              onTap: () => _openLocationPicker(context, user),
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: 14,
-                      color: isDark ? AppColors.gold : AppColors.primary,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        user != null
-                            ? 'Deliver to ${user.defaultCity}, ${user.defaultSubcity}'
-                            : 'Deliver to Addis Ababa, $_guestSubcity',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.lightTextPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 16,
-                      color: isDark ? AppColors.gold : AppColors.primary,
-                    ),
-                  ],
-                ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                greetingText,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.listTitle(
+                  context,
+                  fontWeight: FontWeight.w700,
+                ).copyWith(height: 1.22),
               ),
             ),
           ],
@@ -236,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkCard : Colors.white,
+                      color: isDark ? AppColors.darkCard : AppColors.lightSurface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isDark
@@ -257,10 +177,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             'Search coffee, electronics, Habesha wear...',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
+                            style: AppTypography.bodyCompact(
+                              context,
                               fontSize: 14,
                             ),
                           ),
@@ -271,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
               // Hero Promotional Carousel
               HeroBanner(
@@ -281,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
 
-              const SizedBox(height: 22),
+              const SizedBox(height: 12),
 
               // Categories Header & Chips
               Padding(
@@ -289,11 +207,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Categories',
-                      style: AppTypography.sectionHeading(context),
+                    Expanded(
+                      child: Text(
+                        'Categories',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.sectionHeading(context),
+                      ),
                     ),
                     TextButton(
+                      style: TextButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        minimumSize: const Size(48, 32),
+                      ),
                       onPressed: () {
                         productProvider.setCategory('all');
                         _scrollToProducts();
@@ -309,12 +239,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               CategoryChips(
                 onCategorySelected: _scrollToProducts,
               ),
 
-              const SizedBox(height: 26),
+              const SizedBox(height: 20),
 
               // Featured / Popular Section
               if (featuredProducts.isNotEmpty) ...[
@@ -323,20 +253,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.local_fire_department_rounded,
-                            color: isDark ? AppColors.flame : AppColors.flameOnLight,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Featured & Trending',
-                            style: AppTypography.sectionHeading(context),
-                          ),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.local_fire_department_rounded,
+                              color: AppColors.forSuccess(isDark: isDark),
+                              size: 22,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Featured & Trending',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.sectionHeading(context),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -355,10 +292,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Text(
                           'Hot Deals',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                          style: AppTypography.badge(
                             color: isDark ? AppColors.gold : AppColors.onGold,
+                            fontSize: 12,
+                            letterSpacing: 0.15,
                           ),
                         ),
                       ),
@@ -367,7 +304,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 280,
+                  height: 280 +
+                      AppLayout.textScaleExtraHeight(
+                        MediaQuery.textScalerOf(context),
+                      ),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -419,13 +359,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Text(
                         '${filteredProducts.length} items',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: AppTypography.tabularFeatures,
+                        style: AppTypography.badge(
                           color: isDark
                               ? AppColors.goldLight
                               : AppColors.primary,
+                          fontSize: 12,
+                          letterSpacing: 0.1,
                         ),
                       ),
                     ),
@@ -468,7 +407,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   110.0,
                 ),
                 sliver: SliverGrid(
-                  gridDelegate: AppLayout.productGridDelegate(contentWidth),
+                  gridDelegate: AppLayout.productGridDelegate(
+                    contentWidth,
+                    textScaler: MediaQuery.textScalerOf(context),
+                  ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       return ProductCard(

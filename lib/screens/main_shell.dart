@@ -5,6 +5,7 @@ import '../constants/app_layout.dart';
 import '../constants/app_typography.dart';
 import '../providers/cart_provider.dart';
 import '../providers/wishlist_provider.dart';
+import '../widgets/gebeya_logo.dart';
 import 'cart/cart_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/profile_screen.dart';
@@ -38,10 +39,10 @@ class _MainShellState extends State<MainShell> {
       isLabelVisible: count > 0,
       label: Text(
         '$count',
-        style: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 10,
-          fontFeatures: AppTypography.tabularFeatures,
+        style: AppTypography.badge(
+          color: textColor,
+          fontSize: 10.5,
+          letterSpacing: 0.0,
         ),
       ),
       backgroundColor: backgroundColor,
@@ -61,6 +62,8 @@ class _MainShellState extends State<MainShell> {
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
     final mutedColor = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final errorBadgeBg = AppColors.forError(isDark: isDark);
+    final errorBadgeFg = isDark ? AppColors.onGold : Colors.white;
 
     final tabStack = IndexedStack(
       index: _currentIndex,
@@ -107,11 +110,15 @@ class _MainShellState extends State<MainShell> {
                 color: activeAccent,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
+                letterSpacing: 0.1,
+                fontFamilyFallback: AppTypography.ethiopicFallbacks,
               ),
               unselectedLabelTextStyle: TextStyle(
                 color: mutedColor,
                 fontWeight: FontWeight.w500,
                 fontSize: 13,
+                letterSpacing: 0.1,
+                fontFamilyFallback: AppTypography.ethiopicFallbacks,
               ),
               leading: Padding(
                 padding: EdgeInsets.symmetric(
@@ -121,6 +128,8 @@ class _MainShellState extends State<MainShell> {
                 child: extendRail
                     ? Row(
                         children: [
+                          const GebeyaLogo(size: 30, borderRadius: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'Gebeya',
                             style: AppTypography.brandWordmark(isDark: isDark),
@@ -142,39 +151,18 @@ class _MainShellState extends State<MainShell> {
                                       width: 1,
                                     ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'ገበያ',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
+                              style: AppTypography.badge(
                                 color: AppColors.onGold,
-                                fontFamilyFallback:
-                                    AppTypography.ethiopicFallbacks,
+                                fontSize: 11,
+                                letterSpacing: 0.1,
                               ),
                             ),
                           ),
                         ],
                       )
-                    : Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.gold,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'ገበያ',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.onGold,
-                            fontFamilyFallback:
-                                AppTypography.ethiopicFallbacks,
-                          ),
-                        ),
-                      ),
+                    : const GebeyaLogo(size: 40, borderRadius: 11),
               ),
               destinations: [
                 const NavigationRailDestination(
@@ -200,14 +188,14 @@ class _MainShellState extends State<MainShell> {
                 NavigationRailDestination(
                   icon: _buildBadge(
                     count: wishlistCount,
-                    backgroundColor: AppColors.error,
-                    textColor: Colors.white,
+                    backgroundColor: errorBadgeBg,
+                    textColor: errorBadgeFg,
                     icon: Icons.favorite_border_rounded,
                   ),
                   selectedIcon: _buildBadge(
                     count: wishlistCount,
-                    backgroundColor: AppColors.error,
-                    textColor: Colors.white,
+                    backgroundColor: errorBadgeBg,
+                    textColor: errorBadgeFg,
                     icon: Icons.favorite_rounded,
                   ),
                   label: const Text('Wishlist'),
@@ -243,7 +231,7 @@ class _MainShellState extends State<MainShell> {
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF030806).withValues(alpha: isDark ? 0.55 : 0.06),
+              color: AppColors.shadowDark.withValues(alpha: isDark ? 0.55 : 0.06),
               blurRadius: 10,
               offset: const Offset(0, -3),
             ),
@@ -261,11 +249,13 @@ class _MainShellState extends State<MainShell> {
             fontWeight: FontWeight.w700,
             fontSize: 12,
             letterSpacing: 0.1,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
           unselectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 12,
             letterSpacing: 0.1,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
           selectedItemColor: activeAccent,
           unselectedItemColor: mutedColor,
@@ -293,14 +283,14 @@ class _MainShellState extends State<MainShell> {
             BottomNavigationBarItem(
               icon: _buildBadge(
                 count: wishlistCount,
-                backgroundColor: AppColors.error,
-                textColor: Colors.white,
+                backgroundColor: errorBadgeBg,
+                textColor: errorBadgeFg,
                 icon: Icons.favorite_border_rounded,
               ),
               activeIcon: _buildBadge(
                 count: wishlistCount,
-                backgroundColor: AppColors.error,
-                textColor: Colors.white,
+                backgroundColor: errorBadgeBg,
+                textColor: errorBadgeFg,
                 icon: Icons.favorite_rounded,
               ),
               label: 'Wishlist',

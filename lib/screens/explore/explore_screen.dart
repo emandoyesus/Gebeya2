@@ -44,6 +44,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _showSortBottomSheet(BuildContext context, ProductProvider provider) {
     showModalBottomSheet(
       context: context,
+      constraints: const BoxConstraints(maxWidth: 640),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -55,11 +56,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Text(
                     'Sort Products By',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    style: AppTypography.sectionHeading(context),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -113,7 +114,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return ListTile(
       title: Text(
         title,
-        style: TextStyle(
+        style: AppTypography.listTitle(
+          context,
           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           color: isSelected
               ? (isDark ? AppColors.primaryLight : AppColors.primary)
@@ -198,10 +200,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 children: [
                   Text(
                     '${products.length} ${products.length == 1 ? 'result' : 'results'}',
-                    style: TextStyle(
+                    style: AppTypography.metadata(
+                      context,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      fontFeatures: AppTypography.tabularFeatures,
+                      tabular: true,
                       color: isDark
                           ? AppColors.darkTextSecondary
                           : AppColors.lightTextSecondary,
@@ -217,7 +220,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     icon: const Icon(Icons.tune_rounded, size: 16),
                     label: Text(
                       _sortButtonLabel(productProvider.sortOption),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                      ),
                     ),
                   ),
                 ],
@@ -257,8 +264,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               vertical: 8.0,
                             ),
                             itemCount: products.length,
-                            gridDelegate:
-                                AppLayout.productGridDelegate(constraints.maxWidth),
+                            gridDelegate: AppLayout.productGridDelegate(
+                              constraints.maxWidth,
+                              textScaler: MediaQuery.textScalerOf(context),
+                            ),
                             itemBuilder: (context, index) {
                               return ProductCard(
                                 product: products[index],

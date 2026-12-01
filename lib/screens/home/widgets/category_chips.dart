@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 import '../../../providers/product_provider.dart';
 
 class CategoryChips extends StatelessWidget {
@@ -25,6 +26,7 @@ class CategoryChips extends StatelessWidget {
         itemBuilder: (context, index) {
           final cat = categories[index];
           final isSelected = cat.id == selectedId;
+          final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
           return InkWell(
             onTap: () {
@@ -33,7 +35,9 @@ class CategoryChips extends StatelessWidget {
             },
             borderRadius: BorderRadius.circular(24),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
+              duration: disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
@@ -74,6 +78,8 @@ class CategoryChips extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                      letterSpacing: isDark ? 0.08 : 0.0,
+                      fontFamilyFallback: AppTypography.ethiopicFallbacks,
                       color: isSelected
                           ? (isDark ? AppColors.onGold : AppColors.goldLight)
                           : (isDark
@@ -97,9 +103,9 @@ class CategoryChips extends StatelessWidget {
                       ),
                       child: Text(
                         '${cat.itemCount}',
-                        style: TextStyle(
+                        style: AppTypography.badge(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.0,
                           color: isSelected
                               ? (isDark ? AppColors.onGold : AppColors.goldLight)
                               : (isDark
