@@ -54,7 +54,7 @@ class AppTypography {
     Color? color,
   }) {
     return TextStyle(
-      color: color ?? AppColors.darkTextSecondary.withValues(alpha: 0.96),
+      color: color ?? AppColors.darkTextPrimary.withValues(alpha: 0.95),
       fontSize: isWide ? 14.5 : 13,
       fontWeight: FontWeight.w500,
       letterSpacing: 0.1,
@@ -63,7 +63,8 @@ class AppTypography {
       shadows: const [
         Shadow(
           color: AppColors.shadowDark,
-          blurRadius: 3,
+          blurRadius: 6,
+          offset: Offset(0, 1),
         ),
       ],
     );

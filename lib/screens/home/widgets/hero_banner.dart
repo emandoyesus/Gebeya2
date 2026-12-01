@@ -119,10 +119,12 @@ class _HeroBannerState extends State<HeroBanner> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final isWide = screenWidth >= 720;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.8);
     final bannerHeight = (isWide ? 225.0 : 185.0) + (textScale - 1.0) * 56.0;
+    final bannerCacheWidth = ((screenWidth - 32).clamp(320.0, 1280.0) * dpr).round();
 
     return Column(
       children: [
@@ -134,153 +136,164 @@ class _HeroBannerState extends State<HeroBanner> {
             itemCount: _banners.length,
             itemBuilder: (context, index) {
               final banner = _banners[index];
-              return Semantics(
-                button: true,
-                label:
-                    '${banner.tag}: ${banner.title}. ${banner.subtitle} ${banner.ctaText}',
-                child: InkWell(
-                  onTap: () => _handleBannerTap(index),
-                  borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.primary.withValues(alpha: 0.25),
-                      width: 1,
+              final borderColor = isDark
+                  ? AppColors.darkBorder
+                  : AppColors.primary.withValues(alpha: 0.25);
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Semantics(
+                  button: true,
+                  label:
+                      '${banner.tag}: ${banner.title}. ${banner.subtitle} ${banner.ctaText}',
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: borderColor, width: 1),
                     ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // Background photography
-                        AppImage(
-                          imageUrl: banner.imageUrl,
-                          fit: BoxFit.cover,
-                          width: double.infinity,
-                          height: double.infinity,
-                        ),
+                    child: Material(
+                      color: banner.gradient.first,
+                      borderRadius: BorderRadius.circular(20),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => _handleBannerTap(index),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          // Background photography
+                          AppImage(
+                            imageUrl: banner.imageUrl,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                            cacheWidth: bannerCacheWidth,
+                          ),
 
-                        // Deep atmospheric overlay over photo
-                        Container(
-                          color: banner.gradient.last.withValues(alpha: 0.56),
-                        ),
+                          // Deep atmospheric overlay over busy photo
+                          Container(
+                            color: AppColors.shadowDark.withValues(alpha: 0.44),
+                          ),
 
-                        // High-contrast directional gradient scrim behind text
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                              colors: [
-                                banner.gradient.first.withValues(alpha: 0.96),
-                                banner.gradient[1].withValues(alpha: 0.88),
-                                banner.gradient[1].withValues(alpha: 0.52),
-                                Colors.transparent,
-                              ],
-                              stops: const [0.0, 0.50, 0.78, 1.0],
+                          // High-contrast directional gradient scrim behind text
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                                colors: [
+                                  AppColors.shadowDark.withValues(alpha: 0.94),
+                                  banner.gradient.first.withValues(alpha: 0.90),
+                                  banner.gradient[1].withValues(alpha: 0.72),
+                                  AppColors.shadowDark.withValues(alpha: 0.30),
+                                ],
+                                stops: const [0.0, 0.48, 0.78, 1.0],
+                              ),
                             ),
                           ),
-                        ),
 
-                        // Subtle diagonal color wash
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                banner.gradient.first.withValues(alpha: 0.35),
-                                Colors.transparent,
-                                banner.gradient[1].withValues(alpha: 0.35),
-                              ],
+                          // Bottom-to-top dark scrim so subtitle & CTA stay crisp
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.bottomCenter,
+                                end: Alignment.topCenter,
+                                colors: [
+                                  AppColors.shadowDark.withValues(alpha: 0.72),
+                                  Colors.transparent,
+                                ],
+                                stops: const [0.0, 0.65],
+                              ),
                             ),
                           ),
-                        ),
 
-                        // Content layout
-                        Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
+                          // Content layout
+                          Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.gold,
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.shadowDark
+                                            .withValues(alpha: 0.28),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    banner.tag,
+                                    style: AppTypography.badge(
+                                      color: AppColors.onGold,
+                                      fontSize: 11,
+                                      letterSpacing: 0.7,
+                                    ),
+                                  ),
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.gold,
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.gold.withValues(alpha: 0.25),
-                                      blurRadius: 8,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      banner.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.heroTitle(isWide: isWide),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxWidth: 520),
+                                      child: Text(
+                                        banner.subtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.heroSubtitle(
+                                            isWide: isWide),
+                                      ),
                                     ),
                                   ],
                                 ),
-                                child: Text(
-                                  banner.tag,
-                                  style: AppTypography.badge(
-                                    color: AppColors.onGold,
-                                    fontSize: 11,
-                                    letterSpacing: 0.7,
-                                  ),
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    banner.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.heroTitle(isWide: isWide),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(maxWidth: 520),
-                                    child: Text(
-                                      banner.subtitle,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.heroSubtitle(isWide: isWide),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      banner.ctaText,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.badge(
-                                        color: AppColors.gold,
-                                        fontSize: 12.5,
-                                        letterSpacing: 0.4,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        banner.ctaText,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.badge(
+                                          color: AppColors.gold,
+                                          fontSize: 12.5,
+                                          letterSpacing: 0.4,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 14,
-                                    color: AppColors.gold,
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    const SizedBox(width: 6),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 14,
+                                      color: AppColors.gold,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
+                  ),
                 ),
               );
             },
@@ -330,14 +343,6 @@ class _HeroBannerState extends State<HeroBanner> {
                                   ? AppColors.darkBorder
                                   : AppColors.lightTextMuted.withValues(alpha: 0.4)),
                           borderRadius: BorderRadius.circular(3),
-                          boxShadow: isCurrent && isDark
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.gold.withValues(alpha: 0.35),
-                                    blurRadius: 6,
-                                  ),
-                                ]
-                              : null,
                         ),
                       ),
                     ),

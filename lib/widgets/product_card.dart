@@ -33,48 +33,51 @@ class ProductCard extends StatelessWidget {
     final errorColor = AppColors.forError(isDark: isDark);
     final onErrorColor = isDark ? AppColors.onGold : AppColors.lightSurface;
 
-    return InkWell(
-      onTap: onTap ??
-          () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => ProductDetailScreen(
-                  productId: product.id,
-                  heroTag: effectiveHeroTag,
-                ),
-              ),
-            );
-          },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 1,
-          ),
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+          width: 1,
         ),
+      ),
+      child: Material(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+        onTap: onTap ??
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProductDetailScreen(
+                    productId: product.id,
+                    heroTag: effectiveHeroTag,
+                  ),
+                ),
+              );
+            },
+        borderRadius: BorderRadius.circular(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image Stack with badges
             Stack(
               children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-                  child: AspectRatio(
-                    aspectRatio: 1.25,
-                    child: Hero(
-                      tag: effectiveHeroTag,
-                      child: AppImage(
-                        imageUrl: product.imageUrls.isNotEmpty ? product.imageUrls.first : '',
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                        cacheWidth: (240 * dpr).round(),
-                      ),
+                AspectRatio(
+                  aspectRatio: 1.25,
+                  child: Hero(
+                    tag: effectiveHeroTag,
+                    child: AppImage(
+                      imageUrl: product.imageUrls.isNotEmpty
+                          ? product.imageUrls.first
+                          : '',
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                      height: double.infinity,
+                      cacheWidth: (240 * dpr).round(),
                     ),
                   ),
                 ),
@@ -85,7 +88,10 @@ class ProductCard extends StatelessWidget {
                     top: 8,
                     left: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: errorColor,
                         borderRadius: BorderRadius.circular(6),
@@ -140,9 +146,12 @@ class ProductCard extends StatelessWidget {
                                     ? AppColors.darkElevated.withValues(alpha: 0.92)
                                     : AppColors.lightSurface.withValues(alpha: 0.92),
                                 shape: BoxShape.circle,
-                                border: isDark
-                                    ? Border.all(color: AppColors.darkBorder, width: 1)
-                                    : null,
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.lightBorder.withValues(alpha: 0.75),
+                                  width: 1,
+                                ),
                               ),
                               child: Center(
                                 child: Icon(
@@ -294,6 +303,7 @@ class ProductCard extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
