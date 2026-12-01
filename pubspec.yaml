@@ -35,6 +35,9 @@ dependencies:
   shared_preferences: ^2.5.6
   intl: ^0.20.3
   http: ^1.2.0
+  geolocator: ^14.1.2
+  geocoding: ^5.0.1
+  cached_network_image: ^4.0.7
 
 dev_dependencies:
   flutter_test:
