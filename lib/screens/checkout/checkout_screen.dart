@@ -160,11 +160,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       setState(() => _isPlacingOrder = false);
 
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
           builder: (_) => OrderSuccessScreen(order: newOrder),
         ),
+        (route) => route.isFirst,
       );
     } catch (e) {
       if (!mounted) return;
@@ -173,8 +174,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         const SnackBar(
           content: Text(
             'Unable to complete your order. Please check your internet connection and try again.',
+            style: TextStyle(color: Colors.white),
           ),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorOnLight,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -313,10 +315,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Icon(Icons.pin_drop_rounded, size: 18, color: activeAccent),
                             const SizedBox(width: 8),
                             Text(
-                              'Choose Landmark on Addis Ababa Map',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                              'Choose Delivery Landmark',
+                              style: AppTypography.cardTitle(
+                                context,
+                                fontSize: 12.5,
                                 color: activeAccent,
                               ),
                             ),
@@ -352,14 +354,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         onChanged: (val) =>
                             setState(() => _isExpressDelivery = val ?? false),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        title: const Text(
+                        title: Text(
                           'Standard Delivery (1-2 Days)',
-                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                          style: AppTypography.cardTitle(
+                            context,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         subtitle: Text(
                           cart.shippingFee == 0
                               ? 'Free Delivery (orders over 5,000 ETB)'
-                              : '150.00 ETB flat rate',
+                              : '150.00 ETB standard rate (free over 5,000 ETB)',
+                          style: AppTypography.metadata(context, tabular: true),
                         ),
                         activeColor: activeAccent,
                       ),
@@ -373,11 +379,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         onChanged: (val) =>
                             setState(() => _isExpressDelivery = val ?? true),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        title: const Text(
+                        title: Text(
                           'Same-Day Express Dispatch (Addis Ababa)',
-                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                          style: AppTypography.cardTitle(
+                            context,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                        subtitle: const Text('Arrives today • +100.00 ETB'),
+                        subtitle: Text(
+                          'Arrives today • +100.00 ETB',
+                          style: AppTypography.metadata(context, tabular: true),
+                        ),
                         activeColor: activeAccent,
                       ),
                     ),
@@ -406,7 +418,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       'Telebirr (Ethio Telecom)',
                       'Transfer via Telebirr and enter your SMS reference',
                       Icons.phone_android_rounded,
-                      AppColors.telebirr,
+                      AppColors.forTelebirr(isDark: isDark),
                       isDark,
                     ),
                     const Divider(height: 1),
@@ -415,7 +427,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       'CBE Birr',
                       'Transfer via CBE Birr and enter your transaction reference',
                       Icons.account_balance_rounded,
-                      AppColors.cbeBirr,
+                      AppColors.forCbeBirr(isDark: isDark),
                       isDark,
                     ),
                     const Divider(height: 1),
@@ -424,7 +436,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       'Chapa Payment Gateway',
                       'Cards, Ethiopian bank transfers & digital wallets',
                       Icons.bolt_rounded,
-                      AppColors.chapa,
+                      AppColors.forChapa(isDark: isDark),
                       isDark,
                     ),
                     const Divider(height: 1),
@@ -433,7 +445,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       'Credit / Debit Card (Stripe)',
                       'Visa, Mastercard & American Express',
                       Icons.credit_card_rounded,
-                      AppColors.stripe,
+                      AppColors.forStripe(isDark: isDark),
                       isDark,
                     ),
                     const Divider(height: 1),
@@ -473,11 +485,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Items (${cart.itemCount})'),
+                        Text(
+                          'Items (${cart.itemCount})',
+                          style: AppTypography.bodyCompact(context, fontSize: 13.5),
+                        ),
                         Text(
                           '${_currencyFormat.format(cart.subtotal)} ETB',
-                          style: const TextStyle(
-                            fontFeatures: AppTypography.tabularFeatures,
+                          style: AppTypography.tabular(
+                            AppTypography.cardTitle(
+                              context,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -487,16 +506,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Discount',
-                            style: TextStyle(color: AppColors.success),
+                            style: AppTypography.bodyCompact(
+                              context,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.forSuccess(isDark: isDark),
+                            ),
                           ),
                           Text(
                             '-${_currencyFormat.format(cart.discountAmount)} ETB',
-                            style: const TextStyle(
-                              color: AppColors.success,
+                            style: AppTypography.price(
+                              context,
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              fontFeatures: AppTypography.tabularFeatures,
+                              color: AppColors.forSuccess(isDark: isDark),
                             ),
                           ),
                         ],
@@ -506,15 +531,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Shipping & Handling'),
+                        Text(
+                          'Delivery Fee',
+                          style: AppTypography.bodyCompact(context, fontSize: 13.5),
+                        ),
                         Text(
                           finalShipping == 0
                               ? 'FREE'
                               : '${_currencyFormat.format(finalShipping)} ETB',
-                          style: TextStyle(
-                            color: finalShipping == 0 ? AppColors.success : null,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: AppTypography.tabularFeatures,
+                          style: AppTypography.tabular(
+                            AppTypography.cardTitle(
+                              context,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: finalShipping == 0
+                                  ? AppColors.forSuccess(isDark: isDark)
+                                  : null,
+                            ),
                           ),
                         ),
                       ],
@@ -523,11 +556,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('VAT (15%)'),
+                        Text(
+                          'VAT (15%)',
+                          style: AppTypography.bodyCompact(context, fontSize: 13.5),
+                        ),
                         Text(
                           '${_currencyFormat.format(cart.taxAmount)} ETB',
-                          style: const TextStyle(
-                            fontFeatures: AppTypography.tabularFeatures,
+                          style: AppTypography.tabular(
+                            AppTypography.cardTitle(
+                              context,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ],
@@ -536,19 +576,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Total to Pay',
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: AppTypography.listTitle(
+                            context,
                             fontWeight: FontWeight.w800,
-                          ),
+                          ).copyWith(fontSize: 16),
                         ),
                         Text(
                           '${_currencyFormat.format(finalTotal)} ETB',
-                          style: TextStyle(
+                          style: AppTypography.price(
+                            context,
                             fontSize: 18,
                             fontWeight: FontWeight.w900,
-                            fontFeatures: AppTypography.tabularFeatures,
                             color: activeAccent,
                           ),
                         ),
@@ -650,17 +690,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         title: Text(
           title,
-          style: TextStyle(
+          style: AppTypography.cardTitle(
+            context,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-            fontSize: 14,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-          ),
+          style: AppTypography.metadata(context),
         ),
       ),
     );
@@ -678,7 +715,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF030806).withValues(alpha: isDark ? 0.50 : 0.05),
+            color: AppColors.shadowDark.withValues(alpha: isDark ? 0.50 : 0.05),
             blurRadius: 10,
             offset: const Offset(0, -3),
           ),
@@ -693,22 +730,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Grand Total',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark
-                          ? AppColors.darkTextMuted
-                          : AppColors.lightTextMuted,
-                    ),
+                    'Total to Pay',
+                    style: AppTypography.metadata(context),
                   ),
                   Text(
                     '${_currencyFormat.format(total)} ETB',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: AppTypography.price(
+                      context,
                       fontSize: 17,
                       fontWeight: FontWeight.w900,
-                      fontFeatures: AppTypography.tabularFeatures,
                       color: isDark ? AppColors.primaryLight : AppColors.primary,
                     ),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 
 class DeliveryLocationPoint {
   final String subcity;
@@ -36,6 +37,7 @@ class DeliveryPinPickerModal extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => DeliveryPinPickerModal(
         initialSubcity: initialSubcity,
         onLocationSelected: onLocationSelected,
@@ -49,6 +51,7 @@ class DeliveryPinPickerModal extends StatefulWidget {
 
 class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
   late DeliveryLocationPoint _selectedPoint;
+  final TextEditingController _searchController = TextEditingController();
   String _searchFilter = '';
 
   // Curated popular dispatch landmarks across Addis Ababa subcities
@@ -216,10 +219,20 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final availableHeight = screenHeight * 0.88 - bottomInset;
+    final useCompactMap = availableHeight < 460;
 
     final filteredList = _availablePoints.where((p) {
       if (_searchFilter.isEmpty) return true;
@@ -229,19 +242,25 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
           p.description.toLowerCase().contains(q);
     }).toList();
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      padding: EdgeInsets.only(
-        top: 16,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: screenHeight * 0.90,
+        ),
+        child: Material(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: 16,
+              left: 20,
+              right: 20,
+              bottom: bottomInset + 20,
+            ),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Drag handle
@@ -281,21 +300,15 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Select Delivery Location',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.sectionHeading(context),
                           ),
                           Text(
                             'Select a nearby landmark so your courier can find you easily',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                            ),
+                            style: AppTypography.metadata(context),
                           ),
                         ],
                       ),
@@ -311,217 +324,251 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
             ],
           ),
 
-          const SizedBox(height: 14),
-
-          // Visual Interactive Map Canvas Widget
-          Container(
-            height: 160,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF08120F) : const Color(0xFFE7EDE9),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              ),
-            ),
-            child: Stack(
-              children: [
-                // Stylized Vector Map Grid
-                CustomPaint(
-                  size: Size.infinite,
-                  painter: _MapGridPainter(isDark: isDark),
-                ),
-
-                // Center Pin with Pulse
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkElevated : AppColors.primary,
-                          borderRadius: BorderRadius.circular(12),
-                          border: isDark ? Border.all(color: AppColors.darkBorder) : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF030806).withValues(alpha: 0.50),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          _selectedPoint.landmark,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Icon(
-                        Icons.location_on_rounded,
-                        size: 38,
-                        color: isDark ? AppColors.gold : AppColors.goldOnLight,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // GPS Badge in corner
-                Positioned(
-                  bottom: 8,
-                  left: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF050B09).withValues(alpha: 0.80),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'GPS: ${_selectedPoint.latitude.toStringAsFixed(4)}° N, ${_selectedPoint.longitude.toStringAsFixed(4)}° E',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                Positioned(
-                  top: 8,
-                  right: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: activeAccent.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'Subcity: ${_selectedPoint.subcity}',
-                      style: TextStyle(
-                        color: onActiveAccent,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 14),
-
-          // Search Field
-          TextField(
-            maxLength: 60,
-            buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-            onChanged: (val) => setState(() => _searchFilter = val),
-            decoration: InputDecoration(
-              hintText: 'Search Addis Ababa landmark or subcity...',
-              prefixIcon: const Icon(Icons.search_rounded),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              suffixIcon: _searchFilter.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 18),
-                      onPressed: () => setState(() => _searchFilter = ''),
-                    )
-                  : null,
-            ),
-          ),
-
           const SizedBox(height: 12),
 
-          // Landmarks List
+          // Scrollable Map + Search + Landmarks body so short landscape screens never overflow
           Expanded(
-            child: ListView.separated(
-              itemCount: filteredList.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 6),
-              itemBuilder: (context, index) {
-                final point = filteredList[index];
-                final isSelected = point.landmark == _selectedPoint.landmark;
-
-                return InkWell(
-                  onTap: () {
-                    setState(() => _selectedPoint = point);
-                  },
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? activeAccent.withValues(alpha: 0.12)
-                          : (isDark ? AppColors.darkCard : AppColors.lightCard),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? activeAccent
-                            : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                        width: isSelected ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                          size: 18,
-                          color: isSelected
-                              ? activeAccent
-                              : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (useCompactMap)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: isDark ? AppColors.mapSurfaceDark : AppColors.mapSurfaceLight,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                            ),
+                          ),
+                          child: Row(
                             children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      point.landmark,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                        color: isSelected ? activeAccent : null,
+                              Icon(Icons.location_on_rounded, size: 18, color: activeAccent),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${_selectedPoint.landmark} • ${_selectedPoint.subcity}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Container(
+                          height: 160,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: isDark ? AppColors.mapSurfaceDark : AppColors.mapSurfaceLight,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                            ),
+                          ),
+                          child: Stack(
+                            children: [
+                              CustomPaint(
+                                size: Size.infinite,
+                                painter: _MapGridPainter(isDark: isDark),
+                              ),
+                              Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: isDark ? AppColors.darkElevated : AppColors.primary,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: isDark ? Border.all(color: AppColors.darkBorder) : null,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AppColors.shadowDark.withValues(alpha: 0.50),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Text(
+                                        _selectedPoint.landmark,
+                                        style: AppTypography.badge(
+                                          color: Colors.white,
+                                          fontSize: 11.5,
+                                          letterSpacing: 0.0,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: (isDark ? AppColors.darkElevated : AppColors.lightDivider),
-                                      borderRadius: BorderRadius.circular(4),
+                                    const SizedBox(height: 4),
+                                    Icon(
+                                      Icons.location_on_rounded,
+                                      size: 38,
+                                      color: isDark ? AppColors.gold : AppColors.goldOnLight,
                                     ),
-                                    child: Text(
-                                      point.subcity,
-                                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700),
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                point.description,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                              Positioned(
+                                bottom: 8,
+                                left: 10,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.mapGpsOverlay.withValues(alpha: 0.80),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'GPS: ${_selectedPoint.latitude.toStringAsFixed(4)}° N, ${_selectedPoint.longitude.toStringAsFixed(4)}° E',
+                                    style: AppTypography.badge(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 8,
+                                right: 10,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: activeAccent.withValues(alpha: 0.92),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    'Subcity: ${_selectedPoint.subcity}',
+                                    style: AppTypography.badge(
+                                      color: onActiveAccent,
+                                      fontSize: 11,
+                                      letterSpacing: 0.1,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _searchController,
+                        maxLength: 60,
+                        buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                        onChanged: (val) => setState(() => _searchFilter = val),
+                        decoration: InputDecoration(
+                          hintText: 'Search Addis Ababa landmark or subcity...',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          suffixIcon: _searchFilter.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear_rounded, size: 18),
+                                  tooltip: 'Clear search',
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _searchFilter = '');
+                                  },
+                                )
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                   ),
-                );
-              },
+                ),
+                SliverList.separated(
+                  itemCount: filteredList.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 6),
+                  itemBuilder: (context, index) {
+                    final point = filteredList[index];
+                    final isSelected = point.landmark == _selectedPoint.landmark;
+
+                    return InkWell(
+                      onTap: () {
+                        setState(() => _selectedPoint = point);
+                      },
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? activeAccent.withValues(alpha: 0.12)
+                              : (isDark ? AppColors.darkCard : AppColors.lightCard),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected
+                                ? activeAccent
+                                : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                            width: isSelected ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                              size: 18,
+                              color: isSelected
+                                  ? activeAccent
+                                  : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          point.landmark,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.cardTitle(
+                                            context,
+                                            fontSize: 13.5,
+                                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                            color: isSelected ? activeAccent : null,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: (isDark ? AppColors.darkElevated : AppColors.lightDivider),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          point.subcity,
+                                          style: AppTypography.badge(
+                                            color: isDark
+                                                ? AppColors.darkTextPrimary
+                                                : AppColors.lightTextPrimary,
+                                            fontSize: 11,
+                                            letterSpacing: 0.1,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    point.description,
+                                    style: AppTypography.metadata(context),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
 
@@ -551,6 +598,9 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
           ),
         ],
       ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -567,12 +617,12 @@ class _MapGridPainter extends CustomPainter {
       ..strokeWidth = 1;
 
     final roadPaint = Paint()
-      ..color = (isDark ? const Color(0xFF13261F) : const Color(0xFFCCD7D2))
+      ..color = isDark ? AppColors.mapRoadDark : AppColors.mapRoadLight
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;
 
     final highwayPaint = Paint()
-      ..color = (isDark ? const Color(0xFF1B352C) : const Color(0xFF9EB2AA))
+      ..color = isDark ? AppColors.mapHighwayDark : AppColors.mapHighwayLight
       ..strokeWidth = 14
       ..strokeCap = StrokeCap.round;
 

@@ -59,7 +59,10 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
     final accountNumber = isTelebirr ? '0911002233' : '1000293847291';
     final tillCode = isTelebirr ? '884920' : null;
 
-    final brandColor = isTelebirr ? AppColors.telebirr : AppColors.cbeBirr;
+    final brandColor = isTelebirr
+        ? AppColors.forTelebirr(isDark: isDark)
+        : AppColors.forCbeBirr(isDark: isDark);
+    final onBrandColor = isDark ? AppColors.onGold : Colors.white;
     final brandTitle = isTelebirr ? 'Telebirr Direct Transfer' : 'CBE Birr / Commercial Bank of Ethiopia';
 
     return Dialog(
@@ -98,15 +101,16 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                       children: [
                         Text(
                           brandTitle,
-                          style: const TextStyle(
+                          style: AppTypography.cardTitle(
+                            context,
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         Text(
                           'Direct Transfer • No Service Fee',
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: AppTypography.metadata(
+                            context,
                             color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                           ),
                         ),
@@ -131,8 +135,8 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                   children: [
                     Text(
                       'Exact Transfer Amount',
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: AppTypography.metadata(
+                        context,
                         fontWeight: FontWeight.w600,
                         color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                       ),
@@ -140,10 +144,9 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                     const SizedBox(height: 4),
                     Text(
                       '${NumberFormat('#,##0.00').format(widget.amount)} ETB',
-                      style: TextStyle(
+                      style: AppTypography.metricValue(
+                        context,
                         fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        fontFeatures: AppTypography.tabularFeatures,
                         color: brandColor,
                       ),
                     ),
@@ -166,9 +169,9 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Step 1: Send the exact amount to this account',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      style: AppTypography.cardTitle(context, fontSize: 12.5),
                     ),
                     const SizedBox(height: 10),
                     _buildCopyRow(context, 'Account Name', accountName, isDark),
@@ -185,9 +188,9 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
               const SizedBox(height: 18),
 
               // Step 2: Input Transaction reference
-              const Text(
+              Text(
                 'Step 2: Enter your SMS confirmation reference',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                style: AppTypography.cardTitle(context, fontSize: 12.5),
               ),
               const SizedBox(height: 8),
               TextFormField(
@@ -239,7 +242,7 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: brandColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: onBrandColor,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -280,17 +283,12 @@ class _PaymentTransferDialogState extends State<PaymentTransferDialog> {
             children: [
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                ),
+                style: AppTypography.metadata(context),
               ),
               Text(
                 value,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: AppTypography.tabularFeatures,
+                style: AppTypography.tabular(
+                  AppTypography.cardTitle(context, fontSize: 13.5),
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

@@ -4,6 +4,7 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
 import '../../constants/app_typography.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/gebeya_logo.dart';
 
 class AuthScreen extends StatefulWidget {
   final bool isModal;
@@ -101,8 +102,11 @@ class _AuthScreenState extends State<AuthScreen> {
     } else if (auth.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(auth.errorMessage!),
-          backgroundColor: AppColors.error,
+          content: Text(
+            auth.errorMessage!,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: AppColors.errorOnLight,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -123,6 +127,7 @@ class _AuthScreenState extends State<AuthScreen> {
         leading: widget.isModal
             ? IconButton(
                 icon: const Icon(Icons.close_rounded),
+                tooltip: 'Close',
                 onPressed: () => Navigator.pop(context, false),
               )
             : null,
@@ -141,17 +146,9 @@ class _AuthScreenState extends State<AuthScreen> {
                 Center(
                   child: Column(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: activeAccent.withValues(alpha: 0.14),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.shopping_bag_rounded,
-                          size: 40,
-                          color: activeAccent,
-                        ),
+                      const GebeyaLogo(
+                        size: 80,
+                        borderRadius: 20,
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -159,13 +156,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         children: [
                           Text(
                             'Gebeya',
-                            style: TextStyle(
+                            style: AppTypography.brandWordmark(
+                              isDark: isDark,
                               fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: isDark ? -0.35 : -0.45,
-                              height: 1.15,
                               color: activeAccent,
-                              fontFamilyFallback: AppTypography.ethiopicFallbacks,
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -181,29 +175,29 @@ class _AuthScreenState extends State<AuthScreen> {
                                       width: 1,
                                     ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'ገበያ',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                              style: AppTypography.badge(
                                 color: AppColors.onGold,
-                                fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                                fontSize: 11,
+                                letterSpacing: 0.1,
                               ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        _isSignUp
-                            ? 'Register to save delivery addresses and track orders'
-                            : 'Sign in to access your orders and fast checkout',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 360),
+                        child: Text(
+                          _isSignUp
+                              ? 'Register to save delivery addresses and track orders'
+                              : 'Sign in to access your orders and fast checkout',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.bodyCompact(
+                            context,
+                            fontSize: 13.5,
+                          ),
                         ),
                       ),
                     ],
@@ -225,52 +219,62 @@ class _AuthScreenState extends State<AuthScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () => setState(() => _isSignUp = false),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: !_isSignUp ? activeAccent : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              'Sign In',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: !_isSignUp
-                                    ? onActiveAccent
-                                    : (isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.lightTextSecondary),
+                        child: Semantics(
+                          button: true,
+                          selected: !_isSignUp,
+                          child: InkWell(
+                            onTap: () => setState(() => _isSignUp = false),
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: !_isSignUp ? activeAccent : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Sign In',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.cardTitle(
+                                  context,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: !_isSignUp
+                                      ? onActiveAccent
+                                      : (isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.lightTextSecondary),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                       Expanded(
-                        child: InkWell(
-                          onTap: () => setState(() => _isSignUp = true),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _isSignUp ? activeAccent : Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              'Create Account',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                                color: _isSignUp
-                                    ? onActiveAccent
-                                    : (isDark
-                                        ? AppColors.darkTextSecondary
-                                        : AppColors.lightTextSecondary),
+                        child: Semantics(
+                          button: true,
+                          selected: _isSignUp,
+                          child: InkWell(
+                            onTap: () => setState(() => _isSignUp = true),
+                            borderRadius: BorderRadius.circular(10),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(
+                                color: _isSignUp ? activeAccent : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Create Account',
+                                textAlign: TextAlign.center,
+                                style: AppTypography.cardTitle(
+                                  context,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isSignUp
+                                      ? onActiveAccent
+                                      : (isDark
+                                          ? AppColors.darkTextSecondary
+                                          : AppColors.lightTextSecondary),
+                                ),
                               ),
                             ),
                           ),
@@ -433,8 +437,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         : Text(
                             _isSignUp ? 'Create Account' : 'Sign In',
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
+                              fontFamilyFallback: AppTypography.ethiopicFallbacks,
                             ),
                           ),
                   ),
@@ -455,7 +460,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     icon: const Icon(Icons.auto_awesome_rounded, size: 16),
                     label: const Text(
                       'Fill Demo Account (Abebe Kebede)',
-                      style: TextStyle(fontSize: 12),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                      ),
                     ),
                   ),
                 ),

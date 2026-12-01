@@ -15,88 +15,80 @@ class OrderSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final successColor = AppColors.forSuccess(isDark: isDark);
     final currencyFormat = NumberFormat('#,##0.00');
     final dateFormat = DateFormat('MMM dd, yyyy • hh:mm a');
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      },
-      child: Scaffold(
-        backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24),
-              child: AdaptiveCenteredContainer(
-                maxWidth: AppLayout.maxSuccessWidth,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 12),
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24),
+            child: AdaptiveCenteredContainer(
+              maxWidth: AppLayout.maxSuccessWidth,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 12),
 
-                // Animated celebration icon
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.6, end: 1.0),
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.elasticOut,
-                  builder: (context, scale, child) {
-                    return Transform.scale(
-                      scale: scale,
-                      child: child,
-                    );
-                  },
-                  child: Container(
-                    width: 104,
-                    height: 104,
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withValues(alpha: 0.16),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.success.withValues(alpha: 0.28),
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.success.withValues(alpha: 0.2),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
+                  // Animated celebration icon (honors Reduce Motion)
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: disableAnimations ? 1.0 : 0.6, end: 1.0),
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : const Duration(milliseconds: 600),
+                    curve: disableAnimations ? Curves.linear : Curves.elasticOut,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        child: child,
+                      );
+                    },
+                    child: Container(
+                      width: 104,
+                      height: 104,
+                      decoration: BoxDecoration(
+                        color: successColor.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: successColor.withValues(alpha: 0.28),
+                          width: 2,
                         ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.check_circle_rounded,
-                        size: 64,
-                        color: AppColors.success,
+                        boxShadow: [
+                          BoxShadow(
+                            color: successColor.withValues(alpha: 0.2),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 64,
+                          color: successColor,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 const SizedBox(height: 24),
 
                 // Success Title
-                const Text(
+                Text(
                   'Order Placed Successfully!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.4,
-                    height: 1.22,
-                  ),
+                  style: AppTypography.displayTitle(context),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'እናመሰግናለን! Thank you for shopping with Gebeya.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
+                  style: AppTypography.amharicSubtitle(
+                    context,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
-                    height: 1.4,
-                    fontFamilyFallback: AppTypography.ethiopicFallbacks,
                     color: isDark ? AppColors.primaryLight : AppColors.primary,
                   ),
                 ),
@@ -119,19 +111,15 @@ class OrderSuccessScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Order Number',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
-                            ),
+                            style: AppTypography.bodyCompact(context, fontSize: 13),
                           ),
                           Text(
                             '#${order.id}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                              fontFeatures: AppTypography.tabularFeatures,
+                            style: AppTypography.tabular(
+                              AppTypography.cardTitle(
+                                context,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
                         ],
@@ -142,17 +130,12 @@ class OrderSuccessScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Payment Method',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
-                            ),
+                            style: AppTypography.bodyCompact(context, fontSize: 13),
                           ),
                           Text(
                             order.paymentMethodDisplay,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
+                            style: AppTypography.cardTitle(
+                              context,
                               fontSize: 13,
                             ),
                           ),
@@ -164,19 +147,17 @@ class OrderSuccessScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Date & Time',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
-                            ),
+                            style: AppTypography.bodyCompact(context, fontSize: 13),
                           ),
                           Text(
                             dateFormat.format(order.createdAt),
-                            style: const TextStyle(
+                            style: AppTypography.metadata(
+                              context,
+                              tabular: true,
                               fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                              fontFeatures: AppTypography.tabularFeatures,
+                              color: isDark
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.lightTextPrimary,
                             ),
                           ),
                         ],
@@ -185,19 +166,19 @@ class OrderSuccessScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Total Paid',
-                            style: TextStyle(
-                              fontSize: 15,
+                            style: AppTypography.listTitle(
+                              context,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           Text(
                             '${currencyFormat.format(order.total)} ETB',
-                            style: TextStyle(
+                            style: AppTypography.price(
+                              context,
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
-                              fontFeatures: AppTypography.tabularFeatures,
                               color: isDark
                                   ? AppColors.primaryLight
                                   : AppColors.primary,
@@ -256,7 +237,6 @@ class OrderSuccessScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }
