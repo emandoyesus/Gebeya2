@@ -8,15 +8,41 @@ import 'package:gebeya/models/order.dart';
 import 'package:gebeya/models/shipping_address.dart';
 import 'package:gebeya/providers/auth_provider.dart';
 import 'package:gebeya/providers/cart_provider.dart';
+import 'package:gebeya/providers/location_provider.dart';
 import 'package:gebeya/providers/order_provider.dart';
 import 'package:gebeya/providers/product_provider.dart';
 import 'package:gebeya/providers/theme_provider.dart';
 import 'package:gebeya/providers/wishlist_provider.dart';
 import 'package:gebeya/screens/checkout/order_success_screen.dart';
 import 'package:gebeya/screens/checkout/widgets/delivery_pin_picker_modal.dart';
+import 'package:gebeya/screens/explore/explore_screen.dart';
 import 'package:gebeya/screens/merchant/widgets/add_product_modal.dart';
 import 'package:gebeya/services/local_api_server.dart';
+import 'package:gebeya/widgets/app_image.dart';
 import 'package:gebeya/widgets/gebeya_logo.dart';
+import 'package:gebeya/widgets/skeleton_loaders.dart';
+
+Widget _buildApp({MediaQueryData? mediaQueryData}) {
+  final app = MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ChangeNotifierProvider(create: (_) => AuthProvider()),
+      ChangeNotifierProvider(
+        create: (_) => LocationProvider(autoDetectOnInit: false),
+      ),
+      ChangeNotifierProvider(create: (_) => ProductProvider()),
+      ChangeNotifierProvider(create: (_) => CartProvider()),
+      ChangeNotifierProvider(create: (_) => WishlistProvider()),
+      ChangeNotifierProvider(create: (_) => OrderProvider()),
+    ],
+    child: const GebeyaApp(),
+  );
+
+  if (mediaQueryData != null) {
+    return MediaQuery(data: mediaQueryData, child: app);
+  }
+  return app;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -24,49 +50,67 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     LocalApiServer().simulatedLatencyMs = 0;
+    AppImage.bypassDiskCacheForTest = true;
   });
 
   tearDown(() {
     LocalApiServer().simulatedLatencyMs = 250;
+    AppImage.bypassDiskCacheForTest = false;
   });
 
-  testWidgets('Gebeya app smoke test - launches and renders home navigation',
+  testWidgets('Gebeya app smoke test - AppBar location, search, featured',
       (WidgetTester tester) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => ThemeProvider()),
-          ChangeNotifierProvider(create: (_) => AuthProvider()),
-          ChangeNotifierProvider(create: (_) => ProductProvider()),
-          ChangeNotifierProvider(create: (_) => CartProvider()),
-          ChangeNotifierProvider(create: (_) => WishlistProvider()),
-          ChangeNotifierProvider(create: (_) => OrderProvider()),
-        ],
-        child: const GebeyaApp(),
-      ),
-    );
+    await tester.pumpWidget(_buildApp());
 
     // Initial pump and settle
     await tester.pumpAndSettle();
 
-    // Verify Gebeya logo branding and guest greeting are visible
+    // Verify Gebeya flat icon branding and two-line AppBar location header for guests
     expect(find.byType(GebeyaLogo), findsWidgets);
-    expect(
+    final appBarLogo = tester.widget<GebeyaLogo>(
       find.descendant(of: find.byType(AppBar), matching: find.byType(GebeyaLogo)),
-      findsOneWidget,
     );
-    expect(find.text('Hello, Welcome to Gebeya'), findsOneWidget);
+    expect(appBarLogo.flat, isTrue);
+    expect(appBarLogo.showWordmark, isFalse);
+    expect(appBarLogo.size, 32);
+    expect(find.text('Selam 👋'), findsNothing);
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('Gebeya')),
       findsNothing,
     );
-    expect(find.textContaining('Deliver to'), findsNothing);
+
+    // Verify two-line Deliver to block & outlined pin inside AppBar & search placeholder
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Deliver to'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Select location'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byIcon(Icons.location_on_outlined),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Search products, brands…'), findsOneWidget);
+    expect(find.text('Featured & Trending'), findsOneWidget);
+    expect(find.text('Hot Deals'), findsNothing);
+    expect(find.text('-50%'), findsWidgets);
+    expect(find.text('-35%'), findsWidgets);
 
     // Verify Navigation Bar items (Home, Cart, Wishlist, Profile)
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Cart'), findsOneWidget);
     expect(find.text('Wishlist'), findsOneWidget);
-    // Nav tab displays 'Profile'
     expect(find.text('Profile'), findsOneWidget);
 
     // Verify categories rendered
@@ -81,27 +125,109 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => ThemeProvider()),
-          ChangeNotifierProvider(create: (_) => AuthProvider()),
-          ChangeNotifierProvider(create: (_) => ProductProvider()),
-          ChangeNotifierProvider(create: (_) => CartProvider()),
-          ChangeNotifierProvider(create: (_) => WishlistProvider()),
-          ChangeNotifierProvider(create: (_) => OrderProvider()),
-        ],
-        child: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(360, 780),
-            textScaler: TextScaler.linear(1.4),
-          ),
-          child: const GebeyaApp(),
+      _buildApp(
+        mediaQueryData: const MediaQueryData(
+          size: Size(360, 780),
+          textScaler: TextScaler.linear(1.4),
         ),
       ),
     );
 
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Skeleton loaders render while products are loading',
+      (WidgetTester tester) async {
+    LocalApiServer().simulatedLatencyMs = 300;
+    await tester.pumpWidget(_buildApp());
+    await tester.pump();
+
+    expect(find.byType(ProductCardSkeleton), findsWidgets);
+
+    // Advance simulated latency so timers settle cleanly
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductCardSkeleton), findsNothing);
+  });
+
+  testWidgets('Manual delivery location editing updates Deliver to bar and pin icon',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.location_on_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_rounded), findsNothing);
+
+    await tester.tap(find.text('Select location'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delivery Location'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextField),
+      'Bole, Addis Ababa',
+    );
+    await tester.tap(find.text('Save Location'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deliver to'), findsOneWidget);
+    expect(find.text('Bole, Addis Ababa'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_outlined), findsNothing);
+  });
+
+  testWidgets('Notification badge dot disappears once unread items are read',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    final badgeFinder = find.descendant(
+      of: find.byTooltip('Notifications'),
+      matching: find.byType(Badge),
+    );
+    expect(tester.widget<Badge>(badgeFinder).isLabelVisible, isTrue);
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(find.text('No new notifications right now.'), findsOneWidget);
+
+    // Dismiss modal sheet
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Badge>(badgeFinder).isLabelVisible, isFalse);
+  });
+
+  testWidgets('Search bar filter modal filters products on Home and Explore',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Filter products'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Filter & Sort'), findsOneWidget);
+    await tester.ensureVisible(find.text('On Sale Only'));
+    await tester.tap(find.text('On Sale Only'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Show '));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1'), findsWidgets);
+
+    // Scroll back up to search bar and navigate to ExploreScreen
+    await tester.ensureVisible(find.text('Search products, brands…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search products, brands…'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ExploreScreen), findsOneWidget);
+    expect(find.text('Search products, brands…'), findsOneWidget);
   });
 
   testWidgets('Bottom sheet modals constrain width on desktop and handle landscape',
@@ -206,34 +332,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('HomeScreen displays Welcome back greeting when signed in',
+  testWidgets('HomeScreen displays Option 2 greeting above location when signed in',
       (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     SharedPreferences.setMockInitialValues({
       'gebeya_auth_current_user_v2': jsonEncode({
         'id': 'usr_demo_01',
-        'fullName': 'Abebe Kebede',
-        'email': 'abebe.kebede@gebeya.et',
+        'fullName': 'Emandoyesus Kebede',
+        'email': 'emandoyesus@gebeya.et',
         'phoneNumber': '+251 91 123 4567',
         'createdAt': '2026-11-01T10:00:00.000',
       }),
+      'gebeya_delivery_location_label_v1': 'Bole, Addis Ababa',
+      'gebeya_delivery_subcity_v1': 'Bole',
     });
 
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => ThemeProvider()),
-          ChangeNotifierProvider(create: (_) => AuthProvider()),
-          ChangeNotifierProvider(create: (_) => ProductProvider()),
-          ChangeNotifierProvider(create: (_) => CartProvider()),
-          ChangeNotifierProvider(create: (_) => WishlistProvider()),
-          ChangeNotifierProvider(create: (_) => OrderProvider()),
-        ],
-        child: const GebeyaApp(),
+      _buildApp(
+        mediaQueryData: const MediaQueryData(
+          size: Size(360, 780),
+          textScaler: TextScaler.linear(1.4),
+        ),
       ),
     );
 
     await tester.pumpAndSettle();
-    expect(find.text('Welcome back, Abebe'), findsOneWidget);
-    expect(find.text('Hello, Welcome to Gebeya'), findsNothing);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Selam, Emandoyesus')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Bole, Addis Ababa')),
+      findsOneWidget,
+    );
+    expect(find.text('Selam 👋'), findsNothing);
+    expect(find.text('Deliver to'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }
