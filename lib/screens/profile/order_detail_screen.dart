@@ -15,7 +15,10 @@ class OrderDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
+    final successColor = AppColors.forSuccess(isDark: isDark);
     final statusColor = AppColors.forOrderStatus(order.status, isDark: isDark);
     final statusIcon = AppColors.iconForOrderStatus(order.status);
     final currencyFormat = NumberFormat('#,##0.00');
@@ -56,12 +59,9 @@ class OrderDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Delivery Status',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: AppTypography.sectionHeading(context),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -82,10 +82,10 @@ class OrderDetailScreen extends StatelessWidget {
                             const SizedBox(width: 4),
                             Text(
                               order.statusDisplay,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.badge(
                                 color: statusColor,
+                                fontSize: 12,
+                                letterSpacing: 0.1,
                               ),
                             ),
                           ],
@@ -94,16 +94,18 @@ class OrderDetailScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  _buildStatusStepper(order.status, isDark),
+                  _buildStatusStepper(
+                    order.status,
+                    isDark,
+                    disableAnimations: disableAnimations,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Estimated Delivery: ${DateFormat('EEEE, MMM dd').format(order.estimatedDelivery)}',
-                    style: TextStyle(
+                    style: AppTypography.bodyCompact(
+                      context,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
                     ),
                   ),
                 ],
@@ -143,6 +145,7 @@ class OrderDetailScreen extends StatelessWidget {
                                   ? item.product.imageUrls.first
                                   : '',
                               fit: BoxFit.cover,
+                              cacheWidth: (60 * dpr).round(),
                             ),
                           ),
                         ),
@@ -155,31 +158,23 @@ class OrderDetailScreen extends StatelessWidget {
                                 item.product.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: AppTypography.cardTitle(
+                                  context,
                                   fontWeight: FontWeight.w600,
-                                  fontSize: 14,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 'Qty: ${item.quantity} • ${currencyFormat.format(item.product.price)} ETB each',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontFeatures: AppTypography.tabularFeatures,
-                                  color: isDark
-                                      ? AppColors.darkTextMuted
-                                      : AppColors.lightTextMuted,
-                                ),
+                                style: AppTypography.metadata(context, tabular: true),
                               ),
                             ],
                           ),
                         ),
                         Text(
                           '${currencyFormat.format(item.totalPrice)} ETB',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                            fontFeatures: AppTypography.tabularFeatures,
+                          style: AppTypography.tabular(
+                            AppTypography.cardTitle(context, fontSize: 13.5),
                           ),
                         ),
                       ],
@@ -212,30 +207,19 @@ class OrderDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     order.shippingAddress.fullName,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                    ),
+                    style: AppTypography.cardTitle(context),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     order.shippingAddress.phoneNumber,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
+                    style: AppTypography.tabular(
+                      AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     order.shippingAddress.formattedAddress,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                    ),
+                    style: AppTypography.bodyCompact(context, fontSize: 13),
                   ),
                 ],
               ),
@@ -265,18 +249,14 @@ class OrderDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Payment Method',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
+                        style: AppTypography.bodyCompact(context, fontSize: 13),
                       ),
                       Text(
                         order.paymentMethodDisplay,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
+                        style: AppTypography.cardTitle(
+                          context,
                           fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -288,12 +268,7 @@ class OrderDetailScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Transaction Ref',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.lightTextSecondary,
-                          ),
+                          style: AppTypography.bodyCompact(context, fontSize: 13),
                         ),
                         const SizedBox(width: 12),
                         Flexible(
@@ -301,10 +276,13 @@ class OrderDetailScreen extends StatelessWidget {
                             order.paymentTransactionId!,
                             textAlign: TextAlign.right,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13,
-                              color: activeAccent,
+                            style: AppTypography.tabular(
+                              AppTypography.cardTitle(
+                                context,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: activeAccent,
+                              ),
                             ),
                           ),
                         ),
@@ -318,12 +296,7 @@ class OrderDetailScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Payment Proof',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.lightTextSecondary,
-                          ),
+                          style: AppTypography.bodyCompact(context, fontSize: 13),
                         ),
                         const SizedBox(width: 12),
                         Flexible(
@@ -332,10 +305,10 @@ class OrderDetailScreen extends StatelessWidget {
                             textAlign: TextAlign.right,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.success,
+                            style: AppTypography.metadata(
+                              context,
                               fontWeight: FontWeight.w600,
+                              color: successColor,
                             ),
                           ),
                         ),
@@ -348,18 +321,17 @@ class OrderDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Ordered On',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
+                        style: AppTypography.bodyCompact(context, fontSize: 13),
                       ),
                       Text(
                         dateFormat.format(order.createdAt),
-                        style: const TextStyle(
+                        style: AppTypography.metadata(
+                          context,
+                          tabular: true,
                           fontWeight: FontWeight.w500,
-                          fontSize: 12,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.lightTextPrimary,
                         ),
                       ),
                     ],
@@ -368,11 +340,11 @@ class OrderDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Subtotal', style: TextStyle(fontSize: 13)),
+                      Text('Subtotal', style: AppTypography.bodyCompact(context, fontSize: 13)),
                       Text(
                         '${currencyFormat.format(order.subtotal)} ETB',
-                        style: const TextStyle(
-                          fontFeatures: AppTypography.tabularFeatures,
+                        style: AppTypography.tabular(
+                          AppTypography.cardTitle(context, fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -382,16 +354,21 @@ class OrderDetailScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Discount',
-                          style: TextStyle(color: AppColors.success, fontSize: 13),
+                          style: AppTypography.bodyCompact(
+                            context,
+                            fontSize: 13,
+                            color: successColor,
+                          ),
                         ),
                         Text(
                           '-${currencyFormat.format(order.discount)} ETB',
-                          style: const TextStyle(
-                            color: AppColors.success,
+                          style: AppTypography.price(
+                            context,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            fontFeatures: AppTypography.tabularFeatures,
+                            color: successColor,
                           ),
                         ),
                       ],
@@ -401,13 +378,13 @@ class OrderDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Delivery Fee', style: TextStyle(fontSize: 13)),
+                      Text('Delivery Fee', style: AppTypography.bodyCompact(context, fontSize: 13)),
                       Text(
                         order.shippingFee == 0
                             ? 'FREE'
                             : '${currencyFormat.format(order.shippingFee)} ETB',
-                        style: const TextStyle(
-                          fontFeatures: AppTypography.tabularFeatures,
+                        style: AppTypography.tabular(
+                          AppTypography.cardTitle(context, fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -416,11 +393,11 @@ class OrderDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('VAT (15%)', style: TextStyle(fontSize: 13)),
+                      Text('VAT (15%)', style: AppTypography.bodyCompact(context, fontSize: 13)),
                       Text(
                         '${currencyFormat.format(order.tax)} ETB',
-                        style: const TextStyle(
-                          fontFeatures: AppTypography.tabularFeatures,
+                        style: AppTypography.tabular(
+                          AppTypography.cardTitle(context, fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -429,19 +406,19 @@ class OrderDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Total Amount',
-                        style: TextStyle(
-                          fontSize: 16,
+                        style: AppTypography.listTitle(
+                          context,
                           fontWeight: FontWeight.w800,
-                        ),
+                        ).copyWith(fontSize: 16),
                       ),
                       Text(
                         '${currencyFormat.format(order.total)} ETB',
-                        style: TextStyle(
+                        style: AppTypography.price(
+                          context,
                           fontSize: 17,
                           fontWeight: FontWeight.w900,
-                          fontFeatures: AppTypography.tabularFeatures,
                           color: activeAccent,
                         ),
                       ),
@@ -474,7 +451,11 @@ class OrderDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusStepper(OrderStatus status, bool isDark) {
+  Widget _buildStatusStepper(
+    OrderStatus status,
+    bool isDark, {
+    bool disableAnimations = false,
+  }) {
     if (status == OrderStatus.cancelled) {
       final cancelColor = isDark ? AppColors.errorDark : AppColors.errorOnLight;
       return Container(
@@ -512,6 +493,8 @@ class OrderDetailScreen extends StatelessWidget {
 
     final stepColor = AppColors.forOrderStatus(status, isDark: isDark);
     final checkFg = isDark ? AppColors.onGold : Colors.white;
+    final animDuration =
+        disableAnimations ? Duration.zero : const Duration(milliseconds: 350);
 
     return Row(
       children: List.generate(steps.length, (index) {
@@ -522,7 +505,7 @@ class OrderDetailScreen extends StatelessWidget {
           child: Row(
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 350),
+                duration: animDuration,
                 curve: Curves.easeOutCubic,
                 width: 24,
                 height: 24,
@@ -554,7 +537,7 @@ class OrderDetailScreen extends StatelessWidget {
               if (!isLast)
                 Expanded(
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 350),
+                    duration: animDuration,
                     curve: Curves.easeOutCubic,
                     height: 3,
                     color: index < activeIndex

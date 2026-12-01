@@ -21,8 +21,11 @@ class MerchantDashboardScreen extends StatefulWidget {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Merchant account required to open Store Operations.'),
-          backgroundColor: AppColors.error,
+          content: Text(
+            'Merchant account required to open Store Operations.',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: AppColors.errorOnLight,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -44,26 +47,36 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final auth = context.watch<AuthProvider>();
     if (auth.currentUser?.role != UserRole.merchant) {
       return Scaffold(
         appBar: AppBar(title: const Text('Access Denied')),
-        body: const Center(
+        body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.lock_outline_rounded, size: 64, color: AppColors.error),
-                SizedBox(height: 16),
+                Icon(
+                  Icons.lock_outline_rounded,
+                  size: 64,
+                  color: AppColors.forError(isDark: isDark),
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'Merchant Authorization Required',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'This section is restricted to registered merchant partners. Sign in with a merchant account to manage store operations.',
                   textAlign: TextAlign.center,
+                  style: AppTypography.pageTitle(context),
+                ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Text(
+                    'This section is restricted to registered merchant partners. Sign in with a merchant account to manage store operations.',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyCompact(context),
+                  ),
                 ),
               ],
             ),
@@ -72,7 +85,6 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
       );
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
     final orderProvider = context.watch<OrderProvider>();
@@ -129,8 +141,8 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                 gradient: LinearGradient(
                   colors: isDark
                       ? const [
-                          Color(0xFF10241D),
-                          Color(0xFF08120F),
+                          AppColors.merchantBannerStartDark,
+                          AppColors.merchantBannerEndDark,
                         ]
                       : const [
                           AppColors.primary,
@@ -143,7 +155,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                 border: isDark ? Border.all(color: AppColors.darkBorder) : null,
                 boxShadow: [
                   BoxShadow(
-                    color: (isDark ? const Color(0xFF030806) : AppColors.primary)
+                    color: (isDark ? AppColors.shadowDark : AppColors.primary)
                         .withValues(alpha: isDark ? 0.55 : 0.35),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
@@ -157,7 +169,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const Text(
-                        'Total Store Gross Sales',
+                        'Total Sales',
                         style: TextStyle(
                           color: Colors.white70,
                           fontSize: 13,
@@ -170,12 +182,11 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                           color: AppColors.accent,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Text(
-                          'LIVE METRICS',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                        child: Text(
+                          'STORE SUMMARY',
+                          style: AppTypography.badge(
                             color: AppColors.onGold,
+                            fontSize: 11,
                           ),
                         ),
                       ),
@@ -184,19 +195,17 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                   const SizedBox(height: 6),
                   Text(
                     '${_currencyFormat.format(totalRevenue)} ETB',
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: AppTypography.metricValue(
+                      context,
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.4,
-                      fontFeatures: AppTypography.tabularFeatures,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
                       _buildMetricTile(
-                        'Pending Review',
+                        'Pending',
                         '$pendingVerificationCount',
                         AppColors.accent,
                       ),
@@ -221,9 +230,9 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
             const SizedBox(height: 22),
 
             // Order status filter pills
-            const Text(
+            Text(
               'Filter Customer Orders',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              style: AppTypography.cardTitle(context),
             ),
             const SizedBox(height: 10),
             SingleChildScrollView(
@@ -238,7 +247,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                   const SizedBox(width: 8),
                   _filterChip(OrderStatus.processing, 'Processing'),
                   const SizedBox(width: 8),
-                  _filterChip(OrderStatus.shipped, 'Out for Delivery'),
+                  _filterChip(OrderStatus.shipped, 'On the Way'),
                   const SizedBox(width: 8),
                   _filterChip(OrderStatus.delivered, 'Delivered'),
                 ],
@@ -257,11 +266,16 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                     fontFeatures: AppTypography.tabularFeatures,
                   ),
                 ),
-                Text(
-                  'Tap to manage dispatch',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Manage status or invoice below',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                    ),
                   ),
                 ),
               ],
@@ -330,7 +344,7 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 10, color: Colors.white70),
+              style: const TextStyle(fontSize: 11, color: Colors.white70),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -391,7 +405,12 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
             children: [
               Text(
                 order.id,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                style: AppTypography.tabular(
+                  AppTypography.listTitle(
+                    context,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -407,10 +426,10 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                     const SizedBox(width: 4),
                     Text(
                       order.statusDisplay,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.badge(
                         color: statusColor,
+                        fontSize: 11.5,
+                        letterSpacing: 0.1,
                       ),
                     ),
                   ],
@@ -488,34 +507,35 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                     children: [
                       Text(
                         'Method: ${order.paymentMethodDisplay}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        style: AppTypography.cardTitle(context, fontSize: 12.5),
                       ),
                       if (order.paymentTransactionId != null)
                         Text(
                           'Transaction Ref: ${order.paymentTransactionId}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: activeAccent,
+                          style: AppTypography.tabular(
+                            AppTypography.metadata(
+                              context,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: activeAccent,
+                            ),
                           ),
                         ),
                       if (order.paymentProofNote != null && order.paymentProofNote!.isNotEmpty)
                         Text(
                           'Note: ${order.paymentProofNote}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                          ),
+                          style: AppTypography.metadata(context, fontSize: 11.5),
                         ),
                     ],
                   ),
                 ),
                 Text(
                   '${_currencyFormat.format(order.total)} ETB',
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: AppTypography.price(
+                    context,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w900,
-                    fontFeatures: AppTypography.tabularFeatures,
+                    color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                   ),
                 ),
               ],
@@ -561,8 +581,10 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
                       icon: const Icon(Icons.chat_rounded, size: 16),
                       label: const Text('Share Invoice'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF25D366),
-                        foregroundColor: Colors.white,
+                        backgroundColor: isDark
+                            ? AppColors.whatsappGreenDark
+                            : AppColors.whatsappGreen,
+                        foregroundColor: isDark ? AppColors.onGold : Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
                     ),

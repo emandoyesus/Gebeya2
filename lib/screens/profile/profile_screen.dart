@@ -9,6 +9,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/wishlist_provider.dart';
+import '../../widgets/gebeya_logo.dart';
 import '../auth/auth_screen.dart';
 import '../checkout/widgets/delivery_pin_picker_modal.dart';
 import '../merchant/merchant_dashboard_screen.dart';
@@ -41,6 +42,8 @@ class ProfileScreen extends StatelessWidget {
       'Kolfe Keranio',
     ];
 
+    final formKey = GlobalKey<FormState>();
+
     showDialog(
       context: context,
       builder: (ctx) {
@@ -57,91 +60,116 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      maxLength: 60,
-                      decoration: const InputDecoration(
-                        labelText: 'Full Name',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: phoneController,
-                      keyboardType: TextInputType.phone,
-                      maxLength: 20,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    DropdownButtonFormField<String>(
-                      value: subcities.contains(selectedSubcity) ? selectedSubcity : subcities.first,
-                      decoration: const InputDecoration(labelText: 'Subcity'),
-                      items: subcities
-                          .map((sc) => DropdownMenuItem(value: sc, child: Text(sc)))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setDialogState(() => selectedSubcity = val);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: streetController,
-                      maxLength: 140,
-                      decoration: const InputDecoration(
-                        labelText: 'Street Address',
-                        counterText: '',
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    InkWell(
-                      onTap: () {
-                        DeliveryPinPickerModal.show(
-                          context: context,
-                          initialSubcity: selectedSubcity,
-                          onLocationSelected: (point) {
-                            setDialogState(() {
-                              if (subcities.contains(point.subcity)) {
-                                selectedSubcity = point.subcity;
-                              }
-                              streetController.text = '${point.landmark} (${point.description})';
-                            });
-                          },
-                        );
-                      },
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: activeAccent.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: activeAccent.withValues(alpha: 0.30)),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: nameController,
+                        maxLength: 60,
+                        decoration: const InputDecoration(
+                          labelText: 'Full Name',
+                          counterText: '',
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.pin_drop_rounded, size: 16, color: activeAccent),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Pick Landmark on Map',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: activeAccent,
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Enter your full name';
+                          }
+                          if (val.trim().length < 3) {
+                            return 'Name must be at least 3 characters';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: phoneController,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 20,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone Number',
+                          counterText: '',
+                        ),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Enter a contact phone number';
+                          }
+                          final cleaned = val.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+                          if (cleaned.length < 9) {
+                            return 'Enter a valid 9+ digit phone number';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      DropdownButtonFormField<String>(
+                        value: subcities.contains(selectedSubcity) ? selectedSubcity : subcities.first,
+                        decoration: const InputDecoration(labelText: 'Subcity'),
+                        items: subcities
+                            .map((sc) => DropdownMenuItem(value: sc, child: Text(sc)))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setDialogState(() => selectedSubcity = val);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        controller: streetController,
+                        maxLength: 140,
+                        decoration: const InputDecoration(
+                          labelText: 'Street Address & Landmark',
+                          counterText: '',
+                        ),
+                        validator: (val) => val == null || val.trim().isEmpty
+                            ? 'Enter a street or nearby landmark'
+                            : null,
+                      ),
+                      const SizedBox(height: 10),
+                      InkWell(
+                        onTap: () {
+                          DeliveryPinPickerModal.show(
+                            context: context,
+                            initialSubcity: selectedSubcity,
+                            onLocationSelected: (point) {
+                              setDialogState(() {
+                                if (subcities.contains(point.subcity)) {
+                                  selectedSubcity = point.subcity;
+                                }
+                                streetController.text = '${point.landmark} (${point.description})';
+                              });
+                            },
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: activeAccent.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: activeAccent.withValues(alpha: 0.30)),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.pin_drop_rounded, size: 16, color: activeAccent),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Choose Delivery Landmark',
+                                style: AppTypography.cardTitle(
+                                  context,
+                                  fontSize: 12,
+                                  color: activeAccent,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               actions: [
@@ -151,6 +179,7 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 ElevatedButton(
                   onPressed: () async {
+                    if (!(formKey.currentState?.validate() ?? false)) return;
                     await auth.updateProfile(
                       fullName: nameController.text.trim(),
                       phoneNumber: phoneController.text.trim(),
@@ -161,7 +190,7 @@ class ProfileScreen extends StatelessWidget {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Profile updated successfully!'),
+                          content: Text('Delivery profile updated.'),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -240,10 +269,8 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(
                               user?.fullName ?? 'Guest Customer',
-                              style: const TextStyle(
+                              style: AppTypography.pageTitle(context).copyWith(
                                 fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.3,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -251,33 +278,29 @@ class ProfileScreen extends StatelessWidget {
                               user != null
                                   ? user.email
                                   : 'Sign in to sync your delivery address and orders',
-                              style: TextStyle(
+                              style: AppTypography.bodyCompact(
+                                context,
                                 fontSize: 13,
-                                color: isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.lightTextSecondary,
                               ),
                             ),
                             if (auth.isAuthenticated) ...[
                               const SizedBox(height: 4),
                               Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.verified_rounded,
                                     size: 14,
-                                    color: AppColors.success,
+                                    color: AppColors.forSuccess(isDark: isDark),
                                   ),
                                   const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
                                       '${user!.phoneNumber} • ${user.defaultSubcity}',
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 12,
+                                      style: AppTypography.metadata(
+                                        context,
+                                        tabular: true,
                                         fontWeight: FontWeight.w500,
-                                        color: isDark
-                                            ? AppColors.darkTextMuted
-                                            : AppColors.lightTextMuted,
                                       ),
                                     ),
                                   ),
@@ -377,26 +400,29 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: Icon(Icons.switch_account_rounded, color: activeAccent),
-                      title: const Text(
+                      title: Text(
                         'Switch Account',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: AppTypography.listTitle(context),
                       ),
                       subtitle: Text(
                         'Signed in as ${user?.email}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                        ),
+                        style: AppTypography.bodyCompact(context, fontSize: 13),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => AuthScreen.show(context),
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.logout_rounded, color: AppColors.error),
-                      title: const Text(
+                      leading: Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.forError(isDark: isDark),
+                      ),
+                      title: Text(
                         'Sign Out',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.error),
+                        style: AppTypography.listTitle(
+                          context,
+                          color: AppColors.forError(isDark: isDark),
+                        ),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () {
@@ -414,8 +440,9 @@ class ProfileScreen extends StatelessWidget {
                               ),
                               ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.error,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.forError(isDark: isDark),
+                                  foregroundColor:
+                                      isDark ? AppColors.onGold : Colors.white,
                                 ),
                                 onPressed: () async {
                                   Navigator.pop(ctx);
@@ -460,9 +487,9 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   title: Row(
                     children: [
-                      const Text(
+                      Text(
                         'Merchant Tools',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: AppTypography.listTitle(context),
                       ),
                       const SizedBox(width: 8),
                       Container(
@@ -474,10 +501,9 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         child: Text(
                           'STORE OWNER',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                          style: AppTypography.badge(
                             color: activeAccent,
+                            fontSize: 11,
                           ),
                         ),
                       ),
@@ -485,10 +511,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   subtitle: Text(
                     'Manage orders, dispatch & inventory',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                    ),
+                    style: AppTypography.bodyCompact(context, fontSize: 13),
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => MerchantDashboardScreen.show(context),
@@ -512,18 +535,15 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.history_rounded),
-                    title: const Text(
+                    title: Text(
                       'Order History & Tracking',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
                       auth.isAuthenticated
-                          ? 'View past receipts and track active deliveries'
-                          : 'Sign in to view your orders and live tracking',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                          ? 'View past receipts and delivery status'
+                          : 'Sign in to view your orders and delivery status',
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -531,7 +551,7 @@ class ProfileScreen extends StatelessWidget {
                         ScaffoldMessenger.of(context).hideCurrentSnackBar();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Sign in to view your orders and track deliveries.'),
+                            content: Text('Sign in to view your orders and delivery status.'),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -549,18 +569,15 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.location_on_outlined),
-                    title: const Text(
+                    title: Text(
                       'Saved Delivery Address',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
                       user != null
                           ? '${user.defaultStreet}, ${user.defaultSubcity}'
                           : 'No saved address (Sign in to add)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -620,16 +637,13 @@ class ProfileScreen extends StatelessWidget {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.account_balance_wallet_outlined),
-                    title: const Text(
+                    title: Text(
                       'Payment Methods',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
-                      'Telebirr, CBE Birr, Chapa, Stripe',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                      'Telebirr, CBE Birr, Chapa, Cards, Cash on Delivery',
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -640,31 +654,60 @@ class ProfileScreen extends StatelessWidget {
                             children: [
                               Icon(Icons.payment_rounded, color: activeAccent),
                               const SizedBox(width: 8),
-                              const Text('Payment Gateways'),
+                              const Expanded(child: Text('Accepted Payment Methods')),
                             ],
                           ),
-                          content: const Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              ListTile(
-                                leading: Icon(Icons.phone_android_rounded, color: AppColors.telebirr),
-                                title: Text('Telebirr Direct'),
-                                subtitle: Text('Direct transfer with SMS reference'),
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                              ListTile(
-                                leading: Icon(Icons.account_balance_rounded, color: AppColors.cbeBirr),
-                                title: Text('CBE Birr'),
-                                subtitle: Text('Bank transfer with transaction reference'),
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                              ListTile(
-                                leading: Icon(Icons.credit_card_rounded, color: AppColors.stripe),
-                                title: Text('Cards & Digital Wallets'),
-                                subtitle: Text('Visa, Mastercard & international cards'),
-                                contentPadding: EdgeInsets.zero,
-                              ),
-                            ],
+                          content: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.phone_android_rounded,
+                                    color: AppColors.forTelebirr(isDark: isDark),
+                                  ),
+                                  title: const Text('Telebirr'),
+                                  subtitle: const Text('Direct transfer with SMS reference'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.account_balance_rounded,
+                                    color: AppColors.forCbeBirr(isDark: isDark),
+                                  ),
+                                  title: const Text('CBE Birr'),
+                                  subtitle: const Text('Bank transfer with transaction reference'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.bolt_rounded,
+                                    color: AppColors.forChapa(isDark: isDark),
+                                  ),
+                                  title: const Text('Chapa'),
+                                  subtitle: const Text('Local cards, bank transfers & wallets'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.credit_card_rounded,
+                                    color: AppColors.forStripe(isDark: isDark),
+                                  ),
+                                  title: const Text('Credit / Debit Card (Stripe)'),
+                                  subtitle: const Text('Visa, Mastercard & American Express'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                ListTile(
+                                  leading: Icon(
+                                    Icons.handshake_outlined,
+                                    color: activeAccent,
+                                  ),
+                                  title: const Text('Cash on Delivery'),
+                                  subtitle: const Text('Pay in cash when your order arrives'),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ],
+                            ),
                           ),
                           actions: [
                             TextButton(
@@ -699,16 +742,13 @@ class ProfileScreen extends StatelessWidget {
                       isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
                       color: isDark ? AppColors.accent : AppColors.goldOnLight,
                     ),
-                    title: const Text(
+                    title: Text(
                       'Dark Mode',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
-                      isDark ? 'Forest Pine & Gold (Active)' : 'Botanical Ivory Light',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                      isDark ? 'Forest Pine & Emerald (Active)' : 'Botanical Ivory Light',
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     value: isDark,
                     onChanged: (val) {
@@ -721,22 +761,19 @@ class ProfileScreen extends StatelessWidget {
                       Icons.language_rounded,
                       color: isDark ? AppColors.infoDark : AppColors.infoOnLight,
                     ),
-                    title: const Text(
+                    title: Text(
                       'Language / ቋንቋ',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
-                      'English & Amharic (አማርኛ)',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                      'English & Amharic (አማርኛ) • Bilingual labels active',
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
+                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('English & Amharic labels are enabled across the app.'),
+                          content: Text('English and Amharic labels are shown side by side across Gebeya.'),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -748,16 +785,13 @@ class ProfileScreen extends StatelessWidget {
                       Icons.help_outline_rounded,
                       color: isDark ? AppColors.successDark : AppColors.successOnLight,
                     ),
-                    title: const Text(
+                    title: Text(
                       'Help & Customer Support',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
                       'info@gebeya.et • Mon–Sat Support',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                      ),
+                      style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () {
@@ -806,12 +840,7 @@ class ProfileScreen extends StatelessWidget {
                               const SizedBox(height: 10),
                               Text(
                                 'Mon - Sat: 8:00 AM - 8:00 PM EAT',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: isDark
-                                      ? AppColors.darkTextMuted
-                                      : AppColors.lightTextMuted,
-                                ),
+                                style: AppTypography.metadata(context, tabular: true),
                               ),
                             ],
                           ),
@@ -834,14 +863,20 @@ class ProfileScreen extends StatelessWidget {
             // App branding footer
             Column(
               children: [
+                const GebeyaLogo(
+                  size: 64,
+                  borderRadius: 16,
+                  showWordmark: true,
+                ),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       'Gebeya',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
+                      style: AppTypography.brandWordmark(
+                        isDark: isDark,
+                        fontSize: 17,
                         color: activeAccent,
                       ),
                     ),
@@ -858,13 +893,12 @@ class ProfileScreen extends StatelessWidget {
                                 width: 1,
                               ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'ገበያ',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
+                        style: AppTypography.badge(
                           color: AppColors.onGold,
-                          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                          fontSize: 11,
+                          letterSpacing: 0.1,
                         ),
                       ),
                     ),
@@ -873,10 +907,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'v1.2.0 • Ethiopian Digital Commerce',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                  ),
+                  style: AppTypography.metadata(context, tabular: true),
                 ),
               ],
             ),
@@ -930,17 +961,17 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: AppTypography.metricValue(
+                    context,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    fontFeatures: AppTypography.tabularFeatures,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: AppTypography.metadata(
+                    context,
                     fontWeight: FontWeight.w500,
                     color: isDark
                         ? AppColors.darkTextSecondary

@@ -70,10 +70,11 @@ class OrderHistoryScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Order #${order.id}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                                fontFeatures: AppTypography.tabularFeatures,
+                              style: AppTypography.tabular(
+                                AppTypography.listTitle(
+                                  context,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                             Container(
@@ -95,10 +96,10 @@ class OrderHistoryScreen extends StatelessWidget {
                                   const SizedBox(width: 4),
                                   Text(
                                     order.statusDisplay,
-                                    style: TextStyle(
+                                    style: AppTypography.badge(
                                       color: statusColor,
-                                      fontWeight: FontWeight.w700,
                                       fontSize: 12,
+                                      letterSpacing: 0.1,
                                     ),
                                   ),
                                 ],
@@ -109,12 +110,7 @@ class OrderHistoryScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           dateFormat.format(order.createdAt),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? AppColors.darkTextMuted
-                                : AppColors.lightTextMuted,
-                          ),
+                          style: AppTypography.metadata(context, tabular: true),
                         ),
                         const Divider(height: 20),
                         Row(
@@ -122,9 +118,10 @@ class OrderHistoryScreen extends StatelessWidget {
                           children: [
                             Text(
                               '${order.items.length} ${order.items.length == 1 ? "item" : "items"}',
-                              style: TextStyle(
+                              style: AppTypography.metadata(
+                                context,
                                 fontSize: 13,
-                                fontFeatures: AppTypography.tabularFeatures,
+                                tabular: true,
                                 color: isDark
                                     ? AppColors.darkTextSecondary
                                     : AppColors.lightTextSecondary,
@@ -132,10 +129,9 @@ class OrderHistoryScreen extends StatelessWidget {
                             ),
                             Text(
                               '${currencyFormat.format(order.total)} ETB',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
+                              style: AppTypography.price(
+                                context,
                                 fontSize: 15,
-                                fontFeatures: AppTypography.tabularFeatures,
                                 color: isDark
                                     ? AppColors.primaryLight
                                     : AppColors.primary,

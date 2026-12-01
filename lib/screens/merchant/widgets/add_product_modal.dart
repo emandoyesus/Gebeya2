@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_typography.dart';
 import '../../../models/product.dart';
 import '../../../providers/product_provider.dart';
 
@@ -12,6 +13,7 @@ class AddProductModal extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 640),
       builder: (_) => const AddProductModal(),
     );
   }
@@ -87,7 +89,7 @@ class _AddProductModalState extends State<AddProductModal> {
         inStock: true,
         imageUrls: defaultImages,
         specifications: {
-          'Origin': 'Gebeya Store Merchant Upload',
+          'Source': 'Merchant Catalog',
           'Listed Date': 'Today',
         },
       );
@@ -100,16 +102,22 @@ class _AddProductModalState extends State<AddProductModal> {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Published "${newProduct.name}" to your store.'),
-              backgroundColor: AppColors.success,
+              content: Text(
+                'Published "${newProduct.name}" to your store.',
+                style: const TextStyle(color: Colors.white),
+              ),
+              backgroundColor: AppColors.successOnLight,
               behavior: SnackBarBehavior.floating,
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Could not publish product. Check your connection and try again.'),
-              backgroundColor: AppColors.error,
+              content: Text(
+                'Could not publish product. Check your connection and try again.',
+                style: TextStyle(color: Colors.white),
+              ),
+              backgroundColor: AppColors.errorOnLight,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -121,8 +129,11 @@ class _AddProductModalState extends State<AddProductModal> {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Could not save product. Check the price and required fields, then try again.'),
-            backgroundColor: AppColors.error,
+            content: Text(
+              'Could not save product. Check the price and required fields, then try again.',
+              style: TextStyle(color: Colors.white),
+            ),
+            backgroundColor: AppColors.errorOnLight,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -135,20 +146,28 @@ class _AddProductModalState extends State<AddProductModal> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.88,
-      padding: EdgeInsets.only(
-        top: 16,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: screenHeight * 0.92,
+        ),
+        child: Material(
+          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: 16,
+              left: 20,
+              right: 20,
+              bottom: bottomInset + 20,
+            ),
+            child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Drag handle
@@ -188,19 +207,13 @@ class _AddProductModalState extends State<AddProductModal> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Add New Product',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.sectionHeading(context),
                           ),
                           Text(
-                            'Upload product directly to your store inventory',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                            ),
+                            'Add an item to your Gebeya store catalog',
+                            style: AppTypography.metadata(context),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
@@ -360,13 +373,16 @@ class _AddProductModalState extends State<AddProductModal> {
                     // Featured toggle
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
+                      title: Text(
                         'Mark as Featured & Trending',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                        style: AppTypography.cardTitle(
+                          context,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      subtitle: const Text(
+                      subtitle: Text(
                         'Show this item in Featured & Trending on the home screen',
-                        style: TextStyle(fontSize: 11),
+                        style: AppTypography.metadata(context),
                       ),
                       value: _isFeatured,
                       onChanged: (val) => setState(() => _isFeatured = val),
@@ -401,6 +417,9 @@ class _AddProductModalState extends State<AddProductModal> {
             ),
           ),
         ],
+      ),
+          ),
+        ),
       ),
     );
   }

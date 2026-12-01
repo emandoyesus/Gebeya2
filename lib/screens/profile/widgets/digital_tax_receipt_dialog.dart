@@ -103,18 +103,19 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Tax Sales Invoice',
-                            style: TextStyle(
+                            style: AppTypography.cardTitle(
+                              context,
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           Text(
                             'የሽያጭ ደረሰኝ (15% VAT Included)',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                            style: AppTypography.amharicSubtitle(
+                              context,
+                              fontSize: 11.5,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
                           ),
@@ -124,6 +125,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Close',
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -174,7 +176,12 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                                 ),
                                 child: const Text(
                                   'ገበያ',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.onGold),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.onGold,
+                                    fontFamilyFallback: AppTypography.ethiopicFallbacks,
+                                  ),
                                 ),
                               ),
                             ],
@@ -182,12 +189,13 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                           const SizedBox(height: 2),
                           const Text(
                             'Gebeya Commercial PLC • Addis Ababa',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                           Text(
                             'TIN: 0048291048 • VAT/TOT Reg: 15%',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
+                              fontFeatures: AppTypography.tabularFeatures,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
                           ),
@@ -221,10 +229,10 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                     // Items List
                     Text(
                       'PURCHASED ITEMS',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.badge(
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                        fontSize: 11,
+                        letterSpacing: 0.4,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -236,10 +244,8 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                           children: [
                             Text(
                               '${item.quantity}x ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                                fontFeatures: AppTypography.tabularFeatures,
+                              style: AppTypography.tabular(
+                                AppTypography.cardTitle(context, fontSize: 12),
                               ),
                             ),
                             Expanded(
@@ -248,25 +254,24 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                                 children: [
                                   Text(
                                     item.product.name,
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                    style: AppTypography.cardTitle(
+                                      context,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                   if (item.selectedSize != null || item.selectedColor != null)
                                     Text(
                                       '${item.selectedSize ?? ""} ${item.selectedColor ?? ""}',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-                                      ),
+                                      style: AppTypography.metadata(context, fontSize: 11),
                                     ),
                                 ],
                               ),
                             ),
                             Text(
                               '${currency.format(item.totalPrice)} ETB',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: AppTypography.tabularFeatures,
+                              style: AppTypography.tabular(
+                                AppTypography.cardTitle(context, fontSize: 12),
                               ),
                             ),
                           ],
@@ -282,7 +287,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                       _buildInvoiceRow(
                         'Promotional Discount',
                         '-${currency.format(order.discount)} ETB',
-                        valueColor: AppColors.success,
+                        valueColor: AppColors.forSuccess(isDark: isDark),
                         isDark: isDark,
                       ),
                     _buildInvoiceRow(
@@ -347,8 +352,10 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                   Expanded(
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF25D366), // WhatsApp Green
-                        foregroundColor: Colors.white,
+                        backgroundColor: isDark
+                            ? AppColors.whatsappGreenDark
+                            : AppColors.whatsappGreen,
+                        foregroundColor: isDark ? AppColors.onGold : Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
@@ -359,8 +366,11 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                         Clipboard.setData(ClipboardData(text: text));
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Invoice copied. Paste it into WhatsApp to share.'),
-                            backgroundColor: Color(0xFF25D366),
+                            content: Text(
+                              'Invoice copied. Paste it into WhatsApp to share.',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            backgroundColor: AppColors.whatsappGreen,
                             duration: Duration(milliseconds: 2200),
                             behavior: SnackBarBehavior.floating,
                           ),
@@ -392,7 +402,8 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 11.5,
+              fontFamilyFallback: AppTypography.ethiopicFallbacks,
               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
             ),
           ),
@@ -404,6 +415,7 @@ class DigitalTaxReceiptDialog extends StatelessWidget {
                 fontSize: 12,
                 fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
                 fontFeatures: AppTypography.tabularFeatures,
+                fontFamilyFallback: AppTypography.ethiopicFallbacks,
                 color: valueColor,
               ),
             ),
