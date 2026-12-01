@@ -17,7 +17,7 @@ class AppTheme {
         onSecondary: AppColors.onGold,
         surface: AppColors.lightSurface,
         onSurface: AppColors.lightTextPrimary,
-        error: AppColors.error,
+        error: AppColors.errorOnLight,
         onError: Colors.white,
       ),
       appBarTheme: const AppBarTheme(
@@ -54,10 +54,13 @@ class AppTheme {
           color: AppColors.lightTextPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
         contentTextStyle: const TextStyle(
           color: AppColors.lightTextSecondary,
           fontSize: 14,
+          height: 1.45,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -66,6 +69,7 @@ class AppTheme {
           color: AppColors.goldLight,
           fontSize: 14,
           fontWeight: FontWeight.w600,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -87,9 +91,10 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
         ),
       ),
@@ -103,7 +108,20 @@ class AppTheme {
           ),
           textStyle: const TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.primary,
+          textStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.15,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
         ),
       ),
@@ -125,9 +143,44 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error),
+          borderSide: const BorderSide(color: AppColors.errorOnLight),
         ),
-        hintStyle: const TextStyle(color: AppColors.lightTextMuted, fontSize: 14),
+        labelStyle: const TextStyle(
+          color: AppColors.lightTextSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.primary,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        helperStyle: const TextStyle(
+          color: AppColors.lightTextMuted,
+          fontSize: 12,
+          height: 1.35,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        errorStyle: const TextStyle(
+          color: AppColors.errorOnLight,
+          fontSize: 12,
+          height: 1.35,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        hintStyle: const TextStyle(
+          color: AppColors.lightTextMuted,
+          fontSize: 14,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        labelStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
@@ -135,8 +188,18 @@ class AppTheme {
         unselectedItemColor: AppColors.lightTextMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 8,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+        selectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          letterSpacing: 0.1,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+          letterSpacing: 0.1,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
       ),
     );
   }
@@ -155,8 +218,8 @@ class AppTheme {
         onSecondary: AppColors.onGold,
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkTextPrimary,
-        error: AppColors.error,
-        onError: Colors.white,
+        error: AppColors.errorDark,
+        onError: AppColors.onGold,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkBackground,
@@ -192,10 +255,16 @@ class AppTheme {
           color: AppColors.darkTextPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
         contentTextStyle: const TextStyle(
           color: AppColors.darkTextSecondary,
           fontSize: 14,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
+          height: 1.52,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -208,6 +277,7 @@ class AppTheme {
           color: AppColors.darkTextPrimary,
           fontSize: 14,
           fontWeight: FontWeight.w600,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -217,7 +287,7 @@ class AppTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.gold,
-        selectionColor: Color(0x4DF2BF66),
+        selectionColor: Color(0x4D3DD69E),
         selectionHandleColor: AppColors.gold,
       ),
       dividerTheme: const DividerThemeData(
@@ -234,9 +304,10 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
         ),
       ),
@@ -250,7 +321,20 @@ class AppTheme {
           ),
           textStyle: const TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.2,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.gold,
+          textStyle: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.15,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
           ),
         ),
       ),
@@ -272,9 +356,49 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.error),
+          borderSide: const BorderSide(color: AppColors.errorDark),
         ),
-        hintStyle: const TextStyle(color: AppColors.darkTextMuted, fontSize: 14),
+        labelStyle: const TextStyle(
+          color: AppColors.darkTextSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        floatingLabelStyle: const TextStyle(
+          color: AppColors.gold,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        helperStyle: const TextStyle(
+          color: AppColors.darkTextMuted,
+          fontSize: 12,
+          height: 1.38,
+          letterSpacing: 0.1,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        errorStyle: const TextStyle(
+          color: AppColors.errorDark,
+          fontSize: 12,
+          height: 1.38,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        hintStyle: const TextStyle(
+          color: AppColors.darkTextMuted,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        labelStyle: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.08,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
@@ -282,8 +406,18 @@ class AppTheme {
         unselectedItemColor: AppColors.darkTextMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
-        selectedLabelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w500, fontSize: 12),
+        selectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+          letterSpacing: 0.15,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 12,
+          letterSpacing: 0.12,
+          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+        ),
       ),
     );
   }

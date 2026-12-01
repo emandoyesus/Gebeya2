@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/order.dart';
 
 class AppColors {
-  // Nocturnal Deep Forest Pine & Warm Champagne Gold Luxury Palette
+  // Nocturnal Deep Forest Pine & Vibrant Emerald Luxury Palette
   static const Color black = Color(0xFF08110E); // Deepest Pine Ink
   static const Color obsidianSurface = Color(0xFF0B1512); // Nocturnal Pine Surface
   static const Color obsidianCard = Color(0xFF101D19); // Deep Pine Card / Search Fill
@@ -14,22 +14,22 @@ class AppColors {
   static const Color alabasterLight = Color(0xFFF5F6F2); // Botanical Ivory Canvas
   static const Color alabasterDark = Color(0xFFC5CFCB); // Muted Sage Alabaster
 
-  // Champagne Sand Gold / Golden Cream: Rich Saturated Ethiopian Gold
-  static const Color gold = Color(0xFFF2BF66); // Rich Saturated Golden Cream
-  static const Color goldLight = Color(0xFFFAD38C); // Warm Saturated Light Cream-Gold
-  static const Color goldDark = Color(0xFFD69D3E); // Deep Burnished Gold (Dark Mode)
-  static const Color goldOnLight = Color(0xFF6E4E1A); // Deep Antique Gold (>=7:1 on Light)
-  static const Color onGold = Color(0xFF040A08); // Obsidian Pine Ink on Gold Surfaces
+  // Signature Emerald Accent Tokens (Dark & Light WCAG AA paired)
+  static const Color gold = Color(0xFF3DD69E); // Vibrant Emerald Accent (Dark Mode)
+  static const Color goldLight = Color(0xFF9BF0CC); // Luminous Mint-Emerald (On Forest Primary)
+  static const Color goldDark = Color(0xFF26A979); // Deep Burnished Emerald
+  static const Color goldOnLight = Color(0xFF116948); // Deep Emerald (>=6.1:1 on Light)
+  static const Color onGold = Color(0xFF040A08); // Obsidian Pine Ink on Emerald Surfaces
 
   // Primary & Accent Brand Tokens
   static const Color primary = Color(0xFF16382E); // Deep Forest Emerald Anchor
-  static const Color primaryLight = Color(0xFFF2BF66); // Rich Golden Cream Accent (Dark Mode)
+  static const Color primaryLight = Color(0xFF3DD69E); // Vibrant Emerald Accent (Dark Mode)
   static const Color primaryDark = Color(0xFF081611); // Midnight Emerald Anchor
 
-  static const Color accent = Color(0xFFF2BF66); // Rich Saturated Golden Cream
-  static const Color accentLight = Color(0xFFFAD38C);
-  static const Color accentDark = Color(0xFFD69D3E);
-  static const Color accentOnLight = Color(0xFF6E4E1A);
+  static const Color accent = Color(0xFF3DD69E); // Vibrant Emerald Accent
+  static const Color accentLight = Color(0xFF9BF0CC);
+  static const Color accentDark = Color(0xFF26A979);
+  static const Color accentOnLight = Color(0xFF116948);
 
   // Status & Semantic Colors (paired for >=4.5:1 WCAG AA in Dark & Light)
   static const Color success = Color(0xFF2FA37C);
@@ -44,8 +44,12 @@ class AppColors {
   static const Color infoOnLight = Color(0xFF1D5FA7);
   static const Color violet = Color(0xFFB79EFF);
   static const Color violetOnLight = Color(0xFF5B3CC4);
-  static const Color flame = Color(0xFFFF925E);
-  static const Color flameOnLight = Color(0xFFB83B14);
+
+  static Color forSuccess({required bool isDark}) =>
+      isDark ? successDark : successOnLight;
+
+  static Color forError({required bool isDark}) =>
+      isDark ? errorDark : errorOnLight;
 
   static Color forOrderStatus(OrderStatus status, {required bool isDark}) {
     switch (status) {
@@ -87,7 +91,7 @@ class AppColors {
   static const Color lightCard = Color(0xFFFFFFFF);
   static const Color lightTextPrimary = Color(0xFF0F1D18); // Deep Forest Ink
   static const Color lightTextSecondary = Color(0xFF435750); // Botanical Slate
-  static const Color lightTextMuted = Color(0xFF72857E); // Sage Stone
+  static const Color lightTextMuted = Color(0xFF5A6D66); // Sage Stone (>= 5.1:1 on #F5F6F2)
   static const Color lightBorder = Color(0xFFD7E0DC); // Soft Sage Outline
   static const Color lightDivider = Color(0xFFE5ECE8);
 
@@ -101,11 +105,41 @@ class AppColors {
   static const Color darkTextMuted = Color(0xFF7A9188); // Deep Sage Gray
   static const Color darkBorder = Color(0xFF1E352D); // Subtle Deep Pine Border
   static const Color darkDivider = Color(0xFF152620);
-  static const Color darkGlow = Color(0x3DF2BF66); // Golden Cream Aura Glow
+  static const Color darkGlow = Color(0x3D3DD69E); // Emerald Aura Glow
+  static const Color shadowDark = Color(0xFF030806); // Deep Pine Elevation Shadow
 
-  // Local Payment Gateway Colors
+  // Merchant & Map Tokens
+  static const Color merchantBannerStartDark = Color(0xFF10241D);
+  static const Color merchantBannerEndDark = Color(0xFF08120F);
+  static const Color mapSurfaceDark = Color(0xFF08120F);
+  static const Color mapSurfaceLight = Color(0xFFE7EDE9);
+  static const Color mapRoadDark = Color(0xFF13261F);
+  static const Color mapRoadLight = Color(0xFFCCD7D2);
+  static const Color mapHighwayDark = Color(0xFF1B352C);
+  static const Color mapHighwayLight = Color(0xFF9EB2AA);
+  static const Color mapGpsOverlay = Color(0xFF050B09);
+
+  // Local Payment Gateway & Share Colors (paired for WCAG AA in Light & Dark)
   static const Color telebirr = Color(0xFF0073BC);
+  static const Color telebirrDark = Color(0xFF4DB3F7);
   static const Color cbeBirr = Color(0xFF7A1C7D);
+  static const Color cbeBirrDark = Color(0xFFD57AD8);
   static const Color chapa = Color(0xFF00C48C);
+  static const Color chapaOnLight = Color(0xFF007A56);
   static const Color stripe = Color(0xFF635BFF);
+  static const Color stripeDark = Color(0xFF9691FF);
+  static const Color whatsappGreen = Color(0xFF127A48);
+  static const Color whatsappGreenDark = Color(0xFF25D366);
+
+  static Color forTelebirr({required bool isDark}) =>
+      isDark ? telebirrDark : telebirr;
+
+  static Color forCbeBirr({required bool isDark}) =>
+      isDark ? cbeBirrDark : cbeBirr;
+
+  static Color forChapa({required bool isDark}) =>
+      isDark ? chapa : chapaOnLight;
+
+  static Color forStripe({required bool isDark}) =>
+      isDark ? stripeDark : stripe;
 }

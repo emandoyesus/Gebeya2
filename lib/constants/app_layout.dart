@@ -28,46 +28,62 @@ class AppLayout {
     return MediaQuery.sizeOf(context).width >= railBreakpoint;
   }
 
+  static double textScaleExtraHeight(TextScaler textScaler) {
+    final effectiveScale = textScaler.scale(1.0).clamp(1.0, 1.8);
+    return (effectiveScale - 1.0) * 68.0;
+  }
+
   static SliverGridDelegateWithFixedCrossAxisCount productGridDelegate(
-    double availableWidth,
-  ) {
+    double availableWidth, {
+    TextScaler textScaler = TextScaler.noScaling,
+  }) {
+    final int crossAxisCount;
+    final double baseAspectRatio;
+    final double spacing;
+
     if (availableWidth >= 1120) {
-      return const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 5,
-        childAspectRatio: 0.70,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
+      crossAxisCount = 5;
+      baseAspectRatio = 0.70;
+      spacing = 16;
+    } else if (availableWidth >= 860) {
+      crossAxisCount = 4;
+      baseAspectRatio = 0.68;
+      spacing = 16;
+    } else if (availableWidth >= 600) {
+      crossAxisCount = 3;
+      baseAspectRatio = 0.65;
+      spacing = 14;
+    } else if (availableWidth < 340) {
+      crossAxisCount = 2;
+      baseAspectRatio = 0.56;
+      spacing = 10;
+    } else {
+      crossAxisCount = 2;
+      baseAspectRatio = 0.60;
+      spacing = 14;
+    }
+
+    final extraHeight = textScaleExtraHeight(textScaler);
+    if (extraHeight <= 0) {
+      return SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: baseAspectRatio,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
       );
     }
-    if (availableWidth >= 860) {
-      return const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        childAspectRatio: 0.68,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-      );
-    }
-    if (availableWidth >= 600) {
-      return const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 0.65,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-      );
-    }
-    if (availableWidth < 340) {
-      return const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.56,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-      );
-    }
-    return const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      childAspectRatio: 0.60,
-      crossAxisSpacing: 14,
-      mainAxisSpacing: 14,
+
+    final usableWidth =
+        (availableWidth - 32.0 - spacing * (crossAxisCount - 1))
+            .clamp(120.0, double.infinity);
+    final itemWidth = usableWidth / crossAxisCount;
+    final baseHeight = itemWidth / baseAspectRatio;
+
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: crossAxisCount,
+      crossAxisSpacing: spacing,
+      mainAxisSpacing: spacing,
+      mainAxisExtent: baseHeight + extraHeight,
     );
   }
 }
