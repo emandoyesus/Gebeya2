@@ -29,8 +29,9 @@ class LocalApiServer {
   List<Product> _productsDb = [];
   bool _isInitialized = false;
 
-  /// Simulated network latency (in milliseconds) to reflect real API behavior
-  final int simulatedLatencyMs = 250;
+  /// Simulated network latency (in milliseconds) to reflect real API behavior.
+  /// Can be set to 0 in widget tests to avoid pending timer failures.
+  int simulatedLatencyMs = 250;
 
   Future<void> init() async {
     if (_isInitialized) return;

@@ -1,9 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:gebeya/data/mock_data.dart';
 import 'package:gebeya/models/cart_item.dart';
 import 'package:gebeya/providers/cart_provider.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('Gebeya Core Logic Tests', () {
     test('Mock products load with valid categories', () {
       expect(MockData.products.isNotEmpty, true);
