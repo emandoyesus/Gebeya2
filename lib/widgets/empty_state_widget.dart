@@ -7,6 +7,7 @@ class EmptyStateWidget extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? buttonText;
+  final IconData buttonIcon;
   final VoidCallback? onButtonPressed;
 
   const EmptyStateWidget({
@@ -15,6 +16,7 @@ class EmptyStateWidget extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.buttonText,
+    this.buttonIcon = Icons.shopping_bag_outlined,
     this.onButtonPressed,
   });
 
@@ -69,7 +71,7 @@ class EmptyStateWidget extends StatelessWidget {
               const SizedBox(height: 28),
               ElevatedButton.icon(
                 onPressed: onButtonPressed,
-                icon: const Icon(Icons.shopping_bag_outlined, size: 20),
+                icon: Icon(buttonIcon, size: 20),
                 label: Text(buttonText!),
               ),
             ],

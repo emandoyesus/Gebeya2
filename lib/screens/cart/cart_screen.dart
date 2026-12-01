@@ -59,7 +59,7 @@ class _CartScreenState extends State<CartScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Code not recognized. Check spelling or try GEBEYA10 or WELCOME20.',
+            'Promo code not recognized. Try GEBEYA10 or WELCOME20.',
             style: TextStyle(color: Colors.white),
           ),
           backgroundColor: AppColors.errorOnLight,

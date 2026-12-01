@@ -20,14 +20,37 @@ class ProductProvider extends ChangeNotifier {
   String _selectedCategoryId = 'all';
   String _searchQuery = '';
   ProductSortOption _sortOption = ProductSortOption.featured;
-  bool _isLoading = false;
+  double? _minPrice;
+  double? _maxPrice;
+  bool _onlyDiscounted = false;
+  bool _onlyInStock = false;
+  double? _minRating;
+  bool _isLoading = true;
 
   List<Product> get products => _products;
   List<ProductCategory> get categories => _categories;
   String get selectedCategoryId => _selectedCategoryId;
   String get searchQuery => _searchQuery;
   ProductSortOption get sortOption => _sortOption;
+  double? get minPrice => _minPrice;
+  double? get maxPrice => _maxPrice;
+  bool get onlyDiscounted => _onlyDiscounted;
+  bool get onlyInStock => _onlyInStock;
+  double? get minRating => _minRating;
   bool get isLoading => _isLoading;
+
+  int get activeFilterCount {
+    var count = 0;
+    if (_selectedCategoryId != 'all') count++;
+    if (_minPrice != null || _maxPrice != null) count++;
+    if (_onlyDiscounted) count++;
+    if (_onlyInStock) count++;
+    if (_minRating != null) count++;
+    if (_sortOption != ProductSortOption.featured) count++;
+    return count;
+  }
+
+  bool get hasActiveFilters => activeFilterCount > 0;
 
   ProductProvider() {
     _initData();
@@ -36,8 +59,6 @@ class ProductProvider extends ChangeNotifier {
   Future<void> _initData() async {
     _isLoading = true;
     _categories = List<ProductCategory>.from(MockData.categories);
-    _products = List<Product>.from(MockData.products);
-    _isLoading = false;
     notifyListeners();
 
     await _apiService.init();
@@ -55,13 +76,20 @@ class ProductProvider extends ChangeNotifier {
 
       if (fetchedProducts.isNotEmpty) {
         _products = List<Product>.from(fetchedProducts);
+      } else if (_products.isEmpty) {
+        _products = List<Product>.from(MockData.products);
       }
+
       if (fetchedCategories.isNotEmpty) {
         _categories = List<ProductCategory>.from(fetchedCategories);
       }
       _updateCategoryCounts();
     } catch (e) {
       debugPrint('Error refreshing products via API: $e');
+      if (_products.isEmpty) {
+        _products = List<Product>.from(MockData.products);
+        _updateCategoryCounts();
+      }
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -94,25 +122,109 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setOnlyDiscounted(bool value) {
+    if (_onlyDiscounted == value) return;
+    _onlyDiscounted = value;
+    notifyListeners();
+  }
+
+  void applyFilters({
+    required String categoryId,
+    double? minPrice,
+    double? maxPrice,
+    required bool onlyDiscounted,
+    required bool onlyInStock,
+    double? minRating,
+    required ProductSortOption sortOption,
+  }) {
+    _selectedCategoryId = categoryId;
+    _minPrice = minPrice;
+    _maxPrice = maxPrice;
+    _onlyDiscounted = onlyDiscounted;
+    _onlyInStock = onlyInStock;
+    _minRating = minRating;
+    _sortOption = sortOption;
+    notifyListeners();
+  }
+
+  void resetFilters({bool clearSearch = false}) {
+    _selectedCategoryId = 'all';
+    _minPrice = null;
+    _maxPrice = null;
+    _onlyDiscounted = false;
+    _onlyInStock = false;
+    _minRating = null;
+    _sortOption = ProductSortOption.featured;
+    if (clearSearch) {
+      _searchQuery = '';
+    }
+    notifyListeners();
+  }
+
   List<Product> get filteredProducts {
+    return filterProducts(
+      categoryId: _selectedCategoryId,
+      searchQuery: _searchQuery,
+      minPrice: _minPrice,
+      maxPrice: _maxPrice,
+      onlyDiscounted: _onlyDiscounted,
+      onlyInStock: _onlyInStock,
+      minRating: _minRating,
+      sortOption: _sortOption,
+    );
+  }
+
+  List<Product> filterProducts({
+    required String categoryId,
+    required String searchQuery,
+    double? minPrice,
+    double? maxPrice,
+    bool onlyDiscounted = false,
+    bool onlyInStock = false,
+    double? minRating,
+    ProductSortOption sortOption = ProductSortOption.featured,
+  }) {
     List<Product> list = List<Product>.from(_products);
 
-    if (_selectedCategoryId != 'all') {
-      list = list.where((p) => p.category == _selectedCategoryId).toList();
+    if (categoryId != 'all') {
+      list = list.where((p) => p.category == categoryId).toList();
     }
 
-    if (_searchQuery.trim().isNotEmpty) {
-      final query = _searchQuery.toLowerCase().trim();
+    if (searchQuery.trim().isNotEmpty) {
+      final query = searchQuery.toLowerCase().trim();
       list = list.where((p) {
         final matchesName = p.name.toLowerCase().contains(query);
         final matchesAmharic = p.nameAmharic.toLowerCase().contains(query);
         final matchesDesc = p.description.toLowerCase().contains(query);
         final matchesCategory = p.category.toLowerCase().contains(query);
-        return matchesName || matchesAmharic || matchesDesc || matchesCategory;
+        final matchesSpecs = p.specifications.values.any(
+          (val) => val.toLowerCase().contains(query),
+        );
+        return matchesName ||
+            matchesAmharic ||
+            matchesDesc ||
+            matchesCategory ||
+            matchesSpecs;
       }).toList();
     }
 
-    switch (_sortOption) {
+    if (minPrice != null) {
+      list = list.where((p) => p.price >= minPrice).toList();
+    }
+    if (maxPrice != null) {
+      list = list.where((p) => p.price <= maxPrice).toList();
+    }
+    if (onlyDiscounted) {
+      list = list.where((p) => p.hasDiscount).toList();
+    }
+    if (onlyInStock) {
+      list = list.where((p) => p.inStock).toList();
+    }
+    if (minRating != null) {
+      list = list.where((p) => p.rating >= minRating).toList();
+    }
+
+    switch (sortOption) {
       case ProductSortOption.featured:
         list.sort((a, b) => (b.isFeatured ? 1 : 0).compareTo(a.isFeatured ? 1 : 0));
         break;
@@ -136,8 +248,11 @@ class ProductProvider extends ChangeNotifier {
   List<Product> get featuredProducts =>
       _products.where((p) => p.isFeatured).toList();
 
-  List<Product> get discountProducts =>
-      _products.where((p) => p.hasDiscount).toList();
+  List<Product> get discountProducts {
+    final deals = _products.where((p) => p.hasDiscount).toList()
+      ..sort((a, b) => b.discountPercentage.compareTo(a.discountPercentage));
+    return deals;
+  }
 
   List<Product> getRelatedProducts(Product product) {
     return _products
