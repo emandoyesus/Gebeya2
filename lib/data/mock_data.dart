@@ -99,7 +99,7 @@ class MockData {
       description:
           'Next-generation active noise-canceling wireless headphones with 45-hour battery life, spatial audio processing, ultra-soft memory foam earcups, and instant multi-device Bluetooth pairing.',
       price: 4950.0,
-      originalPrice: 6500.0,
+      originalPrice: 9900.0,
       rating: 4.9,
       reviewCount: 142,
       category: 'electronics',
@@ -124,7 +124,7 @@ class MockData {
       nameAmharic: 'የይርጋጨፌ ስፔሻሊቲ ቡና (1 ኪሎ)',
       description:
           'Hand-picked from the highlands of Yirgacheffe, Ethiopia. Celebrated globally for its floral jasmine aroma, bright citrus acidity, and silky chocolate aftertaste. Freshly roasted upon dispatch.',
-      price: 1850.0,
+      price: 1430.0,
       originalPrice: 2200.0,
       rating: 4.9,
       reviewCount: 274,
@@ -151,7 +151,6 @@ class MockData {
       description:
           'Handmade earthenware Jebena clay pot crafted by master Ethiopian potters. Complete with 6 traditional ceramic sini cups and a carved wooden rekebot serving stand.',
       price: 3400.0,
-      originalPrice: 4200.0,
       rating: 4.8,
       reviewCount: 94,
       category: 'ethiopian_heritage',
@@ -175,7 +174,6 @@ class MockData {
       description:
           'Elegantly woven sheer Ethiopian cotton (Shemma) adorned with vibrant contemporary Tibeb border embroidery. Perfect for special events, holidays, and cultural celebrations.',
       price: 8900.0,
-      originalPrice: 11500.0,
       rating: 4.9,
       reviewCount: 76,
       category: 'ethiopian_heritage',
@@ -199,7 +197,7 @@ class MockData {
       nameAmharic: 'የላቀ ስማርት ሰዓት',
       description:
           'Titanium alloy case, sapphire crystal AMOLED display with always-on technology, ECG and blood oxygen tracking, 14-day battery, and water-resistance up to 50 meters.',
-      price: 7200.0,
+      price: 6120.0,
       originalPrice: 8500.0,
       rating: 4.7,
       reviewCount: 119,
@@ -225,7 +223,6 @@ class MockData {
       description:
           'Hot-swappable tactile mechanical switches with per-key RGB backlighting, aircraft-grade aluminum top frame, sound dampening foam layers, and triple connectivity (BT/2.4G/Type-C).',
       price: 5400.0,
-      originalPrice: 6200.0,
       rating: 4.8,
       reviewCount: 65,
       category: 'electronics',
@@ -248,7 +245,7 @@ class MockData {
       nameAmharic: 'ኤሮግላይድ የስፖርት ጫማ',
       description:
           'Engineered for maximum energy return with a full-length carbon fiber propulsion plate, breathable hyper-mesh upper, and ultra-durable continental rubber outsole.',
-      price: 6800.0,
+      price: 6950.0,
       originalPrice: 7900.0,
       rating: 4.8,
       reviewCount: 210,
@@ -273,7 +270,7 @@ class MockData {
       nameAmharic: 'የከተማ ላፕቶፕ ቦርሳ',
       description:
           'Constructed from waterproof recycled Cordura ballistic fabric. Features a dedicated padded 16-inch laptop compartment, hidden security pocket, and ergonomic air-mesh shoulder straps.',
-      price: 3600.0,
+      price: 4275.0,
       originalPrice: 4500.0,
       rating: 4.6,
       reviewCount: 88,
@@ -298,7 +295,6 @@ class MockData {
       description:
           'Full ergonomic dynamic lumbar support, breathable German elastomeric mesh back, 3D adjustable armrests, and a 135-degree recline mechanism for maximum work productivity.',
       price: 14500.0,
-      originalPrice: 17000.0,
       rating: 4.9,
       reviewCount: 42,
       category: 'home',
@@ -465,7 +461,7 @@ class MockData {
       nameAmharic: 'የሀበሻ ቆዳ ላፕቶፕ ቦርሳ',
       description:
           '100% full-grain Ethiopian highland cowhide leather renowned worldwide for softness and tensile strength. Features brass YKK zippers, cotton twill lining, and 15.6-inch laptop pocket.',
-      price: 7600.0,
+      price: 7790.0,
       originalPrice: 9500.0,
       rating: 4.9,
       reviewCount: 83,
@@ -537,7 +533,7 @@ class MockData {
       nameAmharic: 'የኦርጋኒክ በረበረ እና የኮረሪማ ቅመም ስብስብ',
       description:
           'Freshly sun-dried and stone-milled Ethiopian spices from Keffa and Gedeo forests. Includes authentic sun-cured Berbere (500g), Black Cardamom Korarima (250g), and Mekelesha finishing blend (150g).',
-      price: 1650.0,
+      price: 1995.0,
       originalPrice: 2100.0,
       rating: 4.8,
       reviewCount: 164,
@@ -584,7 +580,7 @@ class MockData {
       nameAmharic: 'አይፎን 15 ፕሮ ማክስ (256 ጂቢ)',
       description:
           'Factory unlocked iPhone 15 Pro Max in pristine aerospace-grade Natural Titanium. Powered by Apple A17 Pro chip, 48MP pro camera system with 5x optical telephoto zoom, customizable Action button, USB-C connectivity, and 29-hour battery life. Includes original braided cable and local 1-year warranty.',
-      price: 168000.0,
+      price: 175750.0,
       originalPrice: 185000.0,
       rating: 4.9,
       reviewCount: 312,
@@ -612,7 +608,6 @@ class MockData {
       description:
           'The ultimate Galaxy AI flagship smartphone. Features real-time live call translate, Circle to Search with Google, built-in S-Pen stylus, 200MP Quad Telephoto camera with 100x Space Zoom, Qualcomm Snapdragon 8 Gen 3 for Galaxy, and Corning Gorilla Armor anti-reflective glass.',
       price: 162000.0,
-      originalPrice: 175000.0,
       rating: 4.8,
       reviewCount: 216,
       category: 'phones',
@@ -691,7 +686,6 @@ class MockData {
       description:
           'The newly redesigned Apple iPad Air powered by the groundbreaking M2 chip. Features an 11-inch Liquid Retina display with P3 wide color, landscape 12MP Center Stage camera, Touch ID security, and full compatibility with Apple Pencil Pro and Magic Keyboard.',
       price: 92000.0,
-      originalPrice: 105000.0,
       rating: 4.9,
       reviewCount: 110,
       category: 'phones',
@@ -795,7 +789,6 @@ class MockData {
       description:
           'Breathtaking PurColor technology with Crystal Processor 4K upscaling and HDR10+. Built-in Tizen OS with Netflix, YouTube, Shahid, Apple TV, and seamless phone casting. Slim 3-bezel-less design with Q-Symphony sound sync.',
       price: 72000.0,
-      originalPrice: 82000.0,
       rating: 4.9,
       reviewCount: 165,
       category: 'electronics',
@@ -870,7 +863,7 @@ class MockData {
       nameAmharic: 'አንከር 24,000 mAh ሃይለኛ ፓወር ባንክ',
       description:
           'Ultra-powerful two-way fast charging power bank with smart digital display showing remaining charging time and wattage. Capable of charging a MacBook Pro 16" to 50% in 40 minutes, plus 2 phones simultaneously. Essential for Addis Ababa power security.',
-      price: 16500.0,
+      price: 15600.0,
       originalPrice: 19500.0,
       rating: 5.0,
       reviewCount: 380,
@@ -968,7 +961,7 @@ class MockData {
       nameAmharic: 'ባለ 4K የመኪና ዳሽ ካሜራ (የፊት እና የኋላ)',
       description:
           'Front 4K + Rear 1080P dual recording camera with Sony STARVIS night sensor, 170-degree wide angle, built-in GPS trajectory logging, G-sensor collision emergency lock, and Wi-Fi phone app link. Essential for Addis Ababa traffic security.',
-      price: 9500.0,
+      price: 11250.0,
       originalPrice: 12500.0,
       rating: 4.8,
       reviewCount: 198,
@@ -976,7 +969,7 @@ class MockData {
       isFeatured: false,
       inStock: true,
       imageUrls: [
-        'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
         'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
       ],
       specifications: {
@@ -993,15 +986,14 @@ class MockData {
       description:
           'Fast and powerful dual-cylinder metallic tire pump capable of inflating a standard car tire from 0 to 35 PSI in under 2.5 minutes. Auto-shutoff when reaching preset pressure, backlit digital tire gauge, and bright LED flashlight.',
       price: 5800.0,
-      originalPrice: 7200.0,
       rating: 4.8,
       reviewCount: 220,
       category: 'vehicles',
       isFeatured: false,
       inStock: true,
       imageUrls: [
-        'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
       ],
       specifications: {
         'Max Pressure': '150 PSI',
@@ -1065,7 +1057,6 @@ class MockData {
       description:
           'Directly sourced from trusted Adaa and Moret farmlands in Shewa. Extra-white grain Magna Teff, thoroughly cleaned, stone-free, and sun-cured. Yields light, soft, airy and delicious injera with authentic fermentation aroma.',
       price: 7800.0,
-      originalPrice: 8500.0,
       rating: 5.0,
       reviewCount: 420,
       category: 'ethiopian_heritage',
@@ -1089,15 +1080,14 @@ class MockData {
       description:
           'Finest double-layered pure Ethiopian hand-spun cotton Netela (ነጠላ) woven by master weavers in Chencha and Addis Ababa. Trimmed with shimmering gold and royal emerald threadwork (ጥልፍ) for church and festive gatherings.',
       price: 4200.0,
-      originalPrice: 5200.0,
       rating: 4.9,
       reviewCount: 156,
       category: 'ethiopian_heritage',
       isFeatured: false,
       inStock: true,
       imageUrls: [
-        'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1607522370275-f14206abe5d3?auto=format&fit=crop&w=800&q=80',
       ],
       availableColors: ['Gold & Emerald Tibeb', 'Gold & Ruby Tibeb', 'Silver & Blue Tibeb'],
       specifications: {
@@ -1183,7 +1173,6 @@ class MockData {
       description:
           'Iconic basketball sneaker in classic Varsity Red, Black, and Sail colorway. Premium full-grain leather upper, perforated toe box, Nike Air encapsulated sole unit, and signature Wings logo on the ankle collar.',
       price: 9800.0,
-      originalPrice: 12000.0,
       rating: 4.9,
       reviewCount: 340,
       category: 'fashion',
@@ -1232,7 +1221,6 @@ class MockData {
       description:
           'Tailored 3-piece formal suit featuring two-button single-breasted blazer, matching four-button vest, and flat-front trousers. Crafted from breathable wool-blend fabric with satin lapel accents. Perfect for weddings and business.',
       price: 18500.0,
-      originalPrice: 22000.0,
       rating: 4.9,
       reviewCount: 112,
       category: 'fashion',
@@ -1449,7 +1437,6 @@ class MockData {
       description:
           'Sensational oriental vanilla gourmand fragrance with warm notes of cinnamon, nutmeg, dates, praline, amber, and Madagascar vanilla. One of the highest-rated and viral unisex luxury Arabian perfumes on Jiji Ethiopia.',
       price: 4600.0,
-      originalPrice: 5500.0,
       rating: 5.0,
       reviewCount: 380,
       category: 'beauty',

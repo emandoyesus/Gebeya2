@@ -4,6 +4,7 @@ import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
 import '../../constants/app_typography.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/product_provider.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/product_card.dart';
@@ -18,6 +19,7 @@ class WishlistScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final wishlist = context.watch<WishlistProvider>();
     final favorites = wishlist.favorites;
+    final activeAccent = isDark ? AppColors.gold : AppColors.primary;
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -67,38 +69,49 @@ class WishlistScreen extends StatelessWidget {
             ),
         ],
       ),
-      body: favorites.isEmpty
-          ? EmptyStateWidget(
-              icon: Icons.favorite_border_rounded,
-              title: 'Your wishlist is empty',
-              subtitle:
-                  'Save items you love by tapping the heart icon on any product. They\'ll show up right here.',
-              buttonText: 'Explore Collection',
-              onButtonPressed: () {
-                onNavigateTab?.call(0); // Navigate to Home (index 0)
-              },
-            )
-          : AdaptiveCenteredContainer(
-              maxWidth: AppLayout.maxShellWidth,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(16.0),
-                    itemCount: favorites.length,
-                    gridDelegate: AppLayout.productGridDelegate(
-                      constraints.maxWidth,
-                      textScaler: MediaQuery.textScalerOf(context),
-                    ),
-                    itemBuilder: (context, index) {
-                      return ProductCard(
-                        product: favorites[index],
-                        heroTag: 'wishlist_${favorites[index].id}',
-                      );
+      body: RefreshIndicator(
+        color: activeAccent,
+        backgroundColor: isDark ? AppColors.darkElevated : AppColors.lightSurface,
+        onRefresh: () => context.read<ProductProvider>().refreshProducts(),
+        child: favorites.isEmpty
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  EmptyStateWidget(
+                    icon: Icons.favorite_border_rounded,
+                    title: 'Your wishlist is empty',
+                    subtitle:
+                        'Save items you love by tapping the heart icon on any product. They\'ll show up right here.',
+                    buttonText: 'Explore Collection',
+                    onButtonPressed: () {
+                      onNavigateTab?.call(0); // Navigate to Home (index 0)
                     },
-                  );
-                },
+                  ),
+                ],
+              )
+            : AdaptiveCenteredContainer(
+                maxWidth: AppLayout.maxShellWidth,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GridView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16.0),
+                      itemCount: favorites.length,
+                      gridDelegate: AppLayout.productGridDelegate(
+                        constraints.maxWidth,
+                        textScaler: MediaQuery.textScalerOf(context),
+                      ),
+                      itemBuilder: (context, index) {
+                        return ProductCard(
+                          product: favorites[index],
+                          heroTag: 'wishlist_${favorites[index].id}',
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
+      ),
     );
   }
 }
