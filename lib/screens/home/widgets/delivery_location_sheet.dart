@@ -32,8 +32,9 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
   void initState() {
     super.initState();
     final locationProvider = context.read<LocationProvider>();
+    final savedLabel = locationProvider.locationLabel ?? '';
     _locationController = TextEditingController(
-      text: locationProvider.locationLabel ?? '',
+      text: savedLabel.startsWith('GPS (') ? '' : savedLabel,
     );
   }
 
@@ -142,7 +143,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           clipBehavior: Clip.antiAlias,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, bottomInset + 24),
+            padding: EdgeInsets.fromLTRB(20, 10, 20, bottomInset + 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +152,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                   child: Container(
                     width: 44,
                     height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
+                    margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                       borderRadius: BorderRadius.circular(2),
@@ -162,7 +163,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(7),
                       decoration: BoxDecoration(
                         color: activeAccent.withValues(alpha: 0.14),
                         shape: BoxShape.circle,
@@ -170,10 +171,10 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                       child: Icon(
                         Icons.location_on_rounded,
                         color: activeAccent,
-                        size: 22,
+                        size: 20,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,8 +184,8 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                             style: AppTypography.sectionHeading(context),
                           ),
                           Text(
-                            'Choose where your orders should be delivered',
-                            style: AppTypography.metadata(context),
+                            'Subcity choice sets Addis Ababa delivery routing',
+                            style: AppTypography.metadata(context, fontSize: 11.5),
                           ),
                         ],
                       ),
@@ -197,12 +198,12 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                   ],
                 ),
 
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
 
                 if (showPermissionNotice) ...[
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppColors.darkElevated
@@ -222,68 +223,185 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                           size: 18,
                           color: isDark ? AppColors.gold : AppColors.goldOnLight,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             noticeText,
-                            style: AppTypography.bodyCompact(context, fontSize: 13),
+                            style: AppTypography.bodyCompact(context, fontSize: 12.5),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                 ],
 
-                // GPS action row
-                if (locationProvider.isDetecting)
-                  const Column(
+                // Group 1: Quick Select (GPS, Landmarks, Subcities)
+                Text(
+                  'Quick Select',
+                  style: AppTypography.cardTitle(context, fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Use GPS, pick a landmark, or tap an area to set dispatch routing.',
+                  style: AppTypography.metadata(context, fontSize: 11.5),
+                ),
+                const SizedBox(height: 8),
+
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.darkCard : AppColors.lightBackground,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    ),
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SkeletonBox(
-                        width: double.infinity,
-                        height: 48,
-                        borderRadius: BorderRadius.all(Radius.circular(14)),
-                      ),
-                      SizedBox(height: 6),
-                    ],
-                  )
-                else
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 8,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: _handleDetectGps,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: activeAccent,
-                          side: BorderSide(color: activeAccent),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                      if (locationProvider.isDetecting)
+                        const SkeletonBox(
+                          width: double.infinity,
+                          height: 44,
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _handleDetectGps,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: activeAccent,
+                                  side: BorderSide(color: activeAccent),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.my_location_rounded, size: 17),
+                                label: const Text(
+                                  'Use GPS',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: _openLandmarkPicker,
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.pin_drop_outlined, size: 17),
+                                label: const Text(
+                                  'Pick Landmark',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        icon: const Icon(Icons.my_location_rounded, size: 18),
-                        label: const Text('Use Current GPS Location'),
-                      ),
-                      if (locationProvider.permissionDeniedForever)
+                      if (locationProvider.permissionDeniedForever) ...[
+                        const SizedBox(height: 4),
                         TextButton.icon(
                           onPressed: () => locationProvider.openAppSettings(),
                           icon: const Icon(Icons.settings_outlined, size: 18),
                           label: const Text('Open Settings'),
                         ),
+                      ],
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: LocationService.knownAddisSubcities
+                            .take(6)
+                            .map((subcity) {
+                          final label = '$subcity, Addis Ababa';
+                          final isSelected =
+                              locationProvider.displayLocation == label;
+                          return ActionChip(
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: isSelected
+                                ? activeAccent.withValues(alpha: 0.16)
+                                : (isDark
+                                    ? AppColors.darkElevated
+                                    : AppColors.lightSurface),
+                            side: BorderSide(
+                              color: isSelected
+                                  ? activeAccent
+                                  : (isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.lightBorder),
+                            ),
+                            label: Text(
+                              subcity,
+                              style: AppTypography.metadata(
+                                context,
+                                fontSize: 12.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                                color: isSelected
+                                    ? activeAccent
+                                    : (isDark
+                                        ? AppColors.darkTextPrimary
+                                        : AppColors.lightTextPrimary),
+                              ),
+                            ),
+                            avatar: Icon(
+                              isSelected
+                                  ? Icons.check_circle_rounded
+                                  : Icons.place_outlined,
+                              size: 15,
+                              color: isSelected
+                                  ? activeAccent
+                                  : (isDark
+                                      ? AppColors.darkTextSecondary
+                                      : AppColors.lightTextSecondary),
+                            ),
+                            onPressed: () async {
+                              await locationProvider.setManualLocation(
+                                label,
+                                subcity: subcity,
+                              );
+                              if (context.mounted) Navigator.pop(context);
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ],
                   ),
+                ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
-                // Manual text edit
+                // Group 2: Custom Street / Delivery Note
                 Text(
-                  'Neighborhood or Street',
+                  'Custom Street / Note',
                   style: AppTypography.cardTitle(context, fontSize: 13.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  locationProvider.displayLocation.startsWith('GPS (')
+                      ? 'Using ${locationProvider.displayLocation}. Enter a street or include a subcity (e.g. Bole) for routing.'
+                      : 'Include a subcity name to update routing, or keep ${locationProvider.subcity}.',
+                  style: AppTypography.metadata(context, fontSize: 11.5),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -314,80 +432,23 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                   onChanged: (_) => setState(() {}),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
-                // Quick Addis Ababa subcity chips
-                Text(
-                  'Popular Areas in Addis Ababa',
-                  style: AppTypography.metadata(
-                    context,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _saveManualLocation,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: activeAccent,
+                      foregroundColor: onActiveAccent,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.check_rounded, size: 18),
+                    label: const Text('Save Location'),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: LocationService.knownAddisSubcities
-                      .take(6)
-                      .map((subcity) {
-                    final label = '$subcity, Addis Ababa';
-                    final isSelected = locationProvider.displayLocation == label;
-                    return ActionChip(
-                      label: Text(subcity),
-                      avatar: Icon(
-                        isSelected
-                            ? Icons.check_circle_rounded
-                            : Icons.place_outlined,
-                        size: 16,
-                        color: isSelected ? activeAccent : null,
-                      ),
-                      onPressed: () async {
-                        await locationProvider.setManualLocation(
-                          label,
-                          subcity: subcity,
-                        );
-                        if (context.mounted) Navigator.pop(context);
-                      },
-                    );
-                  }).toList(),
-                ),
-
-                const SizedBox(height: 18),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _openLandmarkPicker,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        icon: const Icon(Icons.pin_drop_outlined, size: 18),
-                        label: const Text('Pick Landmark'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _saveManualLocation,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: activeAccent,
-                          foregroundColor: onActiveAccent,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        icon: const Icon(Icons.check_rounded, size: 18),
-                        label: const Text('Save Location'),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),

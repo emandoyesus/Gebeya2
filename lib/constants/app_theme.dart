@@ -175,12 +175,31 @@ class AppTheme {
           fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
-      chipTheme: const ChipThemeData(
-        labelStyle: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.lightSurface,
+        selectedColor: AppColors.primary,
+        secondarySelectedColor: AppColors.primary,
+        checkmarkColor: AppColors.goldLight,
+        deleteIconColor: AppColors.lightTextSecondary,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
         ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: AppColors.primary, width: 1.2);
+          }
+          return const BorderSide(color: AppColors.lightBorder, width: 1);
+        }),
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: isSelected ? AppColors.goldLight : AppColors.lightTextPrimary,
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
+          );
+        }),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
@@ -392,13 +411,32 @@ class AppTheme {
           fontFamilyFallback: AppTypography.ethiopicFallbacks,
         ),
       ),
-      chipTheme: const ChipThemeData(
-        labelStyle: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.08,
-          fontFamilyFallback: AppTypography.ethiopicFallbacks,
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.darkElevated,
+        selectedColor: AppColors.gold,
+        secondarySelectedColor: AppColors.gold,
+        checkmarkColor: AppColors.onGold,
+        deleteIconColor: AppColors.darkTextSecondary,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
         ),
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: AppColors.gold, width: 1.2);
+          }
+          return const BorderSide(color: AppColors.darkBorder, width: 1);
+        }),
+        labelStyle: WidgetStateTextStyle.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            color: isSelected ? AppColors.onGold : AppColors.darkTextPrimary,
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+            letterSpacing: 0.08,
+            fontFamilyFallback: AppTypography.ethiopicFallbacks,
+          );
+        }),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,

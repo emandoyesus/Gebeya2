@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:gebeya/constants/app_colors.dart';
+import 'package:gebeya/constants/app_theme.dart';
 import 'package:gebeya/main.dart';
 import 'package:gebeya/models/order.dart';
 import 'package:gebeya/models/shipping_address.dart';
@@ -163,6 +165,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Delivery Location'), findsOneWidget);
+    expect(find.text('Quick Select'), findsOneWidget);
+    expect(find.text('Custom Street / Note'), findsOneWidget);
     await tester.enterText(
       find.byType(TextField),
       'Bole, Addis Ababa',
@@ -174,6 +178,34 @@ void main() {
     expect(find.text('Bole, Addis Ababa'), findsOneWidget);
     expect(find.byIcon(Icons.location_on_rounded), findsOneWidget);
     expect(find.byIcon(Icons.location_on_outlined), findsNothing);
+  });
+
+  testWidgets('Dark mode DeliveryLocationSheet keeps readable chip text and skips raw GPS prefill',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'gebeya_theme_mode': 'dark',
+      'gebeya_delivery_location_label_v1': 'GPS (13.480, 39.485)',
+      'gebeya_delivery_subcity_v1': 'Bole',
+    });
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('GPS (13.480, 39.485)'));
+    await tester.pumpAndSettle();
+
+    final textField = tester.widget<TextField>(find.byType(TextField));
+    expect(textField.controller?.text, isEmpty);
+
+    final boleLabel = tester.widget<Text>(find.text('Bole'));
+    expect(boleLabel.style?.color, AppColors.darkTextPrimary);
+
+    final darkChipLabel = AppTheme.darkTheme.chipTheme.labelStyle;
+    expect(darkChipLabel, isNotNull);
+    final resolvedUnselected = (darkChipLabel as WidgetStateTextStyle).resolve({});
+    final resolvedSelected = darkChipLabel.resolve({WidgetState.selected});
+    expect(resolvedUnselected.color, AppColors.darkTextPrimary);
+    expect(resolvedSelected.color, AppColors.onGold);
   });
 
   testWidgets('Notification badge dot disappears once unread items are read',

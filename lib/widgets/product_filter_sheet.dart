@@ -171,23 +171,32 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              'Price Range (ETB)',
-                              style: AppTypography.cardTitle(context, fontSize: 14),
+                            Expanded(
+                              child: Text(
+                                'Price Range (ETB)',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.cardTitle(context, fontSize: 14),
+                              ),
                             ),
-                            Text(
-                              _priceRange.start <= 0 &&
-                                      _priceRange.end >= _maxSliderPrice
-                                  ? 'Any price'
-                                  : _priceRange.end >= _maxSliderPrice
-                                      ? 'ETB ${_priceFormat.format(_priceRange.start.round())}+'
-                                      : 'ETB ${_priceFormat.format(_priceRange.start.round())} – ETB ${_priceFormat.format(_priceRange.end.round())}',
-                              style: AppTypography.metadata(
-                                context,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                tabular: true,
-                                color: activeAccent,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                _priceRange.start <= 0 &&
+                                        _priceRange.end >= _maxSliderPrice
+                                    ? 'Any price'
+                                    : _priceRange.end >= _maxSliderPrice
+                                        ? 'ETB ${_priceFormat.format(_priceRange.start.round())}+'
+                                        : 'ETB ${_priceFormat.format(_priceRange.start.round())} – ETB ${_priceFormat.format(_priceRange.end.round())}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.metadata(
+                                  context,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  tabular: true,
+                                  color: activeAccent,
+                                ),
                               ),
                             ),
                           ],
