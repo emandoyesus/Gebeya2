@@ -9,7 +9,7 @@ class HeroBannerItem {
   final String subtitle;
   final String ctaText;
   final String tag;
-  final List<Color> gradient;
+  final Color backdropColor;
   final IconData icon;
   final String imageUrl;
 
@@ -18,7 +18,7 @@ class HeroBannerItem {
     required this.subtitle,
     required this.ctaText,
     required this.tag,
-    required this.gradient,
+    required this.backdropColor,
     required this.icon,
     required this.imageUrl,
   });
@@ -37,6 +37,7 @@ class _HeroBannerState extends State<HeroBanner> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   Timer? _timer;
+  DateTime? _pauseAutoAdvanceUntil;
 
   final List<HeroBannerItem> _banners = const [
     HeroBannerItem(
@@ -44,16 +45,16 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'Curated Ethiopian heritage goods and everyday essentials, delivered in Addis Ababa.',
       ctaText: 'Shop New Arrivals',
       tag: 'NEW ARRIVALS',
-      gradient: [Color(0xFF071410), Color(0xFF102A22), Color(0xFF050E0B)],
+      backdropColor: Color(0xFF071410),
       icon: Icons.storefront_rounded,
-      imageUrl: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=80',
+      imageUrl: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80',
     ),
     HeroBannerItem(
       title: 'Ethiopian Specialty Coffee',
       subtitle: 'Direct from Yirgacheffe & Sidama highlands. Freshly roasted.',
       ctaText: 'Shop Coffee Collection',
       tag: 'UP TO 20% OFF',
-      gradient: [Color(0xFF1B0F0A), Color(0xFF341C12), Color(0xFF120A07)],
+      backdropColor: Color(0xFF1B0F0A),
       icon: Icons.coffee_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -62,7 +63,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'Noise-cancelling headphones, mechanical keyboards, and smart wearables.',
       ctaText: 'Shop Tech Deals',
       tag: 'TECH FLASH SALE',
-      gradient: [Color(0xFF07131E), Color(0xFF0F293D), Color(0xFF050D15)],
+      backdropColor: Color(0xFF07131E),
       icon: Icons.headphones_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -71,7 +72,7 @@ class _HeroBannerState extends State<HeroBanner> {
       subtitle: 'iPhone 15 Pro, Galaxy S24 Ultra, portable chargers & auto gear.',
       ctaText: 'Explore Bestsellers',
       tag: 'BESTSELLERS',
-      gradient: [Color(0xFF101226), Color(0xFF1C2244), Color(0xFF090B17)],
+      backdropColor: Color(0xFF101226),
       icon: Icons.phone_android_rounded,
       imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=1200&q=80',
     ),
@@ -90,10 +91,18 @@ class _HeroBannerState extends State<HeroBanner> {
     }
   }
 
+  void _pauseAutoAdvance() {
+    _pauseAutoAdvanceUntil = DateTime.now().add(const Duration(seconds: 12));
+  }
+
   @override
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
+      if (_pauseAutoAdvanceUntil != null &&
+          DateTime.now().isBefore(_pauseAutoAdvanceUntil!)) {
+        return;
+      }
       if (mounted &&
           TickerMode.of(context) &&
           !MediaQuery.disableAnimationsOf(context) &&
@@ -130,11 +139,19 @@ class _HeroBannerState extends State<HeroBanner> {
       children: [
         SizedBox(
           height: bannerHeight,
-          child: PageView.builder(
-            controller: _pageController,
-            onPageChanged: (index) => setState(() => _currentPage = index),
-            itemCount: _banners.length,
-            itemBuilder: (context, index) {
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollStartNotification &&
+                  notification.dragDetails != null) {
+                _pauseAutoAdvance();
+              }
+              return false;
+            },
+            child: PageView.builder(
+              controller: _pageController,
+              onPageChanged: (index) => setState(() => _currentPage = index),
+              itemCount: _banners.length,
+              itemBuilder: (context, index) {
               final banner = _banners[index];
               final borderColor = isDark
                   ? AppColors.darkBorder
@@ -152,7 +169,7 @@ class _HeroBannerState extends State<HeroBanner> {
                       border: Border.all(color: borderColor, width: 1),
                     ),
                     child: Material(
-                      color: banner.gradient.first,
+                      color: banner.backdropColor,
                       borderRadius: BorderRadius.circular(20),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -170,41 +187,9 @@ class _HeroBannerState extends State<HeroBanner> {
                             cacheWidth: bannerCacheWidth,
                           ),
 
-                          // Deep atmospheric overlay over busy photo
+                          // Solid high-contrast flat scrim behind text
                           Container(
-                            color: AppColors.shadowDark.withValues(alpha: 0.44),
-                          ),
-
-                          // High-contrast directional gradient scrim behind text
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [
-                                  AppColors.shadowDark.withValues(alpha: 0.94),
-                                  banner.gradient.first.withValues(alpha: 0.90),
-                                  banner.gradient[1].withValues(alpha: 0.72),
-                                  AppColors.shadowDark.withValues(alpha: 0.30),
-                                ],
-                                stops: const [0.0, 0.48, 0.78, 1.0],
-                              ),
-                            ),
-                          ),
-
-                          // Bottom-to-top dark scrim so subtitle & CTA stay crisp
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [
-                                  AppColors.shadowDark.withValues(alpha: 0.72),
-                                  Colors.transparent,
-                                ],
-                                stops: const [0.0, 0.65],
-                              ),
-                            ),
+                            color: banner.backdropColor.withValues(alpha: 0.78),
                           ),
 
                           // Content layout
@@ -222,14 +207,6 @@ class _HeroBannerState extends State<HeroBanner> {
                                   decoration: BoxDecoration(
                                     color: AppColors.gold,
                                     borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.shadowDark
-                                            .withValues(alpha: 0.28),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
                                   ),
                                   child: Text(
                                     banner.tag,
@@ -299,6 +276,7 @@ class _HeroBannerState extends State<HeroBanner> {
             },
           ),
         ),
+        ),
         const SizedBox(height: 4),
         // Indicators
         FittedBox(
@@ -315,6 +293,7 @@ class _HeroBannerState extends State<HeroBanner> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () {
+                    _pauseAutoAdvance();
                     if (!_pageController.hasClients) return;
                     if (disableAnimations) {
                       _pageController.jumpToPage(index);

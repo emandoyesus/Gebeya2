@@ -40,12 +40,6 @@ class AppTypography {
       letterSpacing: -0.3,
       height: 1.2,
       fontFamilyFallback: ethiopicFallbacks,
-      shadows: const [
-        Shadow(
-          color: AppColors.shadowDark,
-          blurRadius: 4,
-        ),
-      ],
     );
   }
 
@@ -60,13 +54,6 @@ class AppTypography {
       letterSpacing: 0.1,
       height: 1.42,
       fontFamilyFallback: ethiopicFallbacks,
-      shadows: const [
-        Shadow(
-          color: AppColors.shadowDark,
-          blurRadius: 6,
-          offset: Offset(0, 1),
-        ),
-      ],
     );
   }
 

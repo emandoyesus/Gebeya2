@@ -138,29 +138,15 @@ class _MerchantDashboardScreenState extends State<MerchantDashboardScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: isDark
-                      ? const [
-                          AppColors.merchantBannerStartDark,
-                          AppColors.merchantBannerEndDark,
-                        ]
-                      : const [
-                          AppColors.primary,
-                          AppColors.primaryDark,
-                        ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: isDark
+                    ? AppColors.merchantBannerDark
+                    : AppColors.primary,
                 borderRadius: BorderRadius.circular(20),
-                border: isDark ? Border.all(color: AppColors.darkBorder) : null,
-                boxShadow: [
-                  BoxShadow(
-                    color: (isDark ? AppColors.shadowDark : AppColors.primary)
-                        .withValues(alpha: isDark ? 0.55 : 0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : AppColors.primaryDark,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

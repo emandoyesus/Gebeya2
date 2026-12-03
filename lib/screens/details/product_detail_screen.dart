@@ -263,8 +263,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           labelStyle: TextStyle(
                             color: isSelected
                                 ? (isDark ? AppColors.onGold : AppColors.goldLight)
-                                : null,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                : (isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.lightTextPrimary),
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                           ),
                         );
                       }).toList(),
@@ -295,8 +297,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           labelStyle: TextStyle(
                             color: isSelected
                                 ? (isDark ? AppColors.onGold : AppColors.goldLight)
-                                : null,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                : (isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.lightTextPrimary),
+                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                           ),
                         );
                       }).toList(),
@@ -543,18 +547,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 : Colors.transparent,
                             width: 2,
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: (isDark
-                                            ? AppColors.primaryLight
-                                            : AppColors.primary)
-                                        .withValues(alpha: 0.25),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
@@ -663,13 +655,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowDark.withValues(alpha: isDark ? 0.50 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
       ),
       child: SafeArea(
         child: _buildPurchaseControls(context, product, isDark),

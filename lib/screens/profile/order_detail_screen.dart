@@ -514,15 +514,6 @@ class OrderDetailScreen extends StatelessWidget {
                       ? stepColor
                       : (isDark ? AppColors.darkElevated : AppColors.lightDivider),
                   shape: BoxShape.circle,
-                  boxShadow: isCompleted
-                      ? [
-                          BoxShadow(
-                            color: stepColor.withValues(alpha: 0.35),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
                 ),
                 child: Center(
                   child: Icon(

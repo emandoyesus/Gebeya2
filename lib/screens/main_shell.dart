@@ -229,13 +229,6 @@ class _MainShellState extends State<MainShell> {
               width: 1.2,
             ),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadowDark.withValues(alpha: isDark ? 0.55 : 0.06),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
-            ),
-          ],
         ),
         child: BottomNavigationBar(
           backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,

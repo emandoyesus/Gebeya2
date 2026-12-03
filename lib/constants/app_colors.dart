@@ -105,12 +105,10 @@ class AppColors {
   static const Color darkTextMuted = Color(0xFF7A9188); // Deep Sage Gray
   static const Color darkBorder = Color(0xFF1E352D); // Subtle Deep Pine Border
   static const Color darkDivider = Color(0xFF152620);
-  static const Color darkGlow = Color(0x3D3DD69E); // Emerald Aura Glow
-  static const Color shadowDark = Color(0xFF030806); // Deep Pine Elevation Shadow
+  static const Color shadowDark = Color(0xFF030806); // Deep Pine Scrim
 
   // Merchant & Map Tokens
-  static const Color merchantBannerStartDark = Color(0xFF10241D);
-  static const Color merchantBannerEndDark = Color(0xFF08120F);
+  static const Color merchantBannerDark = Color(0xFF10241D);
   static const Color mapSurfaceDark = Color(0xFF08120F);
   static const Color mapSurfaceLight = Color(0xFFE7EDE9);
   static const Color mapRoadDark = Color(0xFF13261F);

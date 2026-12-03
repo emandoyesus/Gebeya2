@@ -56,13 +56,6 @@ class OrderSuccessScreen extends StatelessWidget {
                           color: successColor.withValues(alpha: 0.28),
                           width: 2,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: successColor.withValues(alpha: 0.2),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
                       ),
                       child: Center(
                         child: Icon(

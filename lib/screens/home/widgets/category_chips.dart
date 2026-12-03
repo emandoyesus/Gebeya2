@@ -44,9 +44,7 @@ class CategoryChips extends StatelessWidget {
                   ? Duration.zero
                   : const Duration(milliseconds: 240),
               color: chipColor,
-              elevation: isSelected ? 2 : 0,
-              shadowColor: (isDark ? AppColors.gold : AppColors.primary)
-                  .withValues(alpha: 0.28),
+              elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
                 side: BorderSide(color: borderColor, width: 1),

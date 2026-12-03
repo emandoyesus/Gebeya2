@@ -386,13 +386,6 @@ class _DeliveryPinPickerModalState extends State<DeliveryPinPickerModal> {
                                         color: isDark ? AppColors.darkElevated : AppColors.primary,
                                         borderRadius: BorderRadius.circular(12),
                                         border: isDark ? Border.all(color: AppColors.darkBorder) : null,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: AppColors.shadowDark.withValues(alpha: 0.50),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
                                       ),
                                       child: Text(
                                         _selectedPoint.landmark,

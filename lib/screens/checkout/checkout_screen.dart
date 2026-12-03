@@ -721,13 +721,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowDark.withValues(alpha: isDark ? 0.50 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
       ),
       child: SafeArea(
         child: Row(
