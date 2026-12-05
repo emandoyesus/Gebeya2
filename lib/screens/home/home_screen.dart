@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
+import '../../constants/app_strings.dart';
 import '../../constants/app_typography.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/location_provider.dart';
@@ -63,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
+        final s = AppStrings.of(sheetContext);
         return StatefulBuilder(
           builder: (context, setModalState) {
             return SafeArea(
@@ -76,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Notifications',
+                          s.notifications,
                           style: AppTypography.sectionHeading(context),
                         ),
                         if (_notifications.isNotEmpty)
@@ -85,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               setState(() => _notifications.clear());
                               setModalState(() {});
                             },
-                            child: const Text('Clear all'),
+                            child: Text(s.clearAll),
                           ),
                       ],
                     ),
@@ -104,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'No new notifications right now.',
+                                s.noNotifications,
                                 style: AppTypography.bodyCompact(context),
                               ),
                             ),
@@ -125,15 +127,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           title: Text(
-                            item.title,
+                            s.featuredNotificationTitle,
                             style: AppTypography.cardTitle(context),
                           ),
                           subtitle: Text(
-                            item.body,
+                            s.featuredNotificationBody,
                             style: AppTypography.metadata(context),
                           ),
                           trailing: Text(
-                            item.timeLabel,
+                            s.justNow,
                             style: AppTypography.metadata(context, fontSize: 11),
                           ),
                         ),
@@ -165,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final productProvider = context.watch<ProductProvider>();
     final locationProvider = context.watch<LocationProvider>();
     final user = context.watch<AuthProvider>().currentUser;
@@ -183,10 +186,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final toolbarHeight = 68.0 + (effectiveScale - 1.0) * 20.0;
     final carouselHeight = 280 + AppLayout.textScaleExtraHeight(textScaler);
     final isDetectingLocation = locationProvider.isDetecting;
-    final headerLabel = hasSignedInName ? 'Selam, $firstName' : 'Deliver to';
+    final headerLabel = hasSignedInName ? s.greetingName(firstName) : s.deliverTo;
     final locationDisplayText = isDetectingLocation && !hasLocation
-        ? 'Detecting location…'
-        : locationProvider.displayLocation;
+        ? s.detectingLocation
+        : (hasLocation
+            ? locationProvider.displayLocation
+            : s.tr('Select location', 'ቦታ ይምረጡ'));
     final labelColor =
         isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
     final pinIcon = isDetectingLocation
@@ -301,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
               backgroundColor: isDark ? AppColors.gold : AppColors.goldOnLight,
               child: const Icon(Icons.notifications_none_rounded),
             ),
-            tooltip: 'Notifications',
+            tooltip: s.notifications,
             onPressed: _showNotificationsSheet,
           ),
           const SizedBox(width: 4),
@@ -387,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             const SizedBox(width: 12),
                                             Expanded(
                                               child: Text(
-                                                'Search products, brands…',
+                                                s.searchPlaceholder,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style:
@@ -413,10 +418,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Semantics(
                                   button: true,
                                   label: activeFilterCount > 0
-                                      ? 'Filter products ($activeFilterCount active)'
-                                      : 'Filter products',
+                                      ? '${s.filterProducts} ($activeFilterCount)'
+                                      : s.filterProducts,
                                   child: IconButton(
-                                    tooltip: 'Filter products',
+                                    tooltip: s.filterProducts,
                                     constraints: const BoxConstraints(
                                       minWidth: 48,
                                       minHeight: 48,
@@ -470,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Categories',
+                                  s.categories,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.sectionHeading(context),
@@ -491,8 +496,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                                 child: Text(
                                   productProvider.selectedCategoryId == 'all'
-                                      ? 'Browse all'
-                                      : 'Show all',
+                                      ? s.browseAll
+                                      : s.showAll,
                                   style: TextStyle(
                                     color: activeAccent,
                                     fontWeight: FontWeight.w700,
@@ -523,7 +528,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
-                                    'Featured & Trending',
+                                    s.featuredAndTrending,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.sectionHeading(context),
@@ -567,12 +572,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               Expanded(
                                 child: Text(
                                   productProvider.selectedCategoryId == 'all'
-                                      ? 'All Products'
+                                      ? s.allProducts
                                       : productProvider.categories
                                           .where((c) => c.id == productProvider.selectedCategoryId)
-                                          .map((c) => c.name)
+                                          .map((c) => s.categoryName(c))
                                           .firstOrNull ??
-                                          'Products',
+                                          s.products,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.sectionHeading(context),
@@ -592,8 +597,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 child: Text(
                                   isLoading
-                                      ? 'Loading…'
-                                      : '${filteredProducts.length} ${filteredProducts.length == 1 ? 'item' : 'items'}',
+                                      ? s.loading
+                                      : s.itemCountLabel(filteredProducts.length),
                                   style: AppTypography.badge(
                                     color: isDark
                                         ? AppColors.goldLight
@@ -635,10 +640,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     sliver: SliverToBoxAdapter(
                       child: EmptyStateWidget(
                         icon: Icons.inventory_2_outlined,
-                        title: 'No matching products',
-                        subtitle:
-                            'No items match your active filters. Reset filters to see all products again.',
-                        buttonText: 'Reset Filters',
+                        title: s.noMatchingProducts,
+                        subtitle: s.noMatchingProductsSubtitle,
+                        buttonText: s.resetFilters,
                         buttonIcon: Icons.filter_alt_off_outlined,
                         onButtonPressed: () {
                           productProvider.resetFilters();

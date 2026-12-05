@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_strings.dart';
 import '../../../constants/app_typography.dart';
 import '../../../providers/product_provider.dart';
 
@@ -12,6 +13,7 @@ class CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final productProvider = context.watch<ProductProvider>();
     final categories = productProvider.categories;
     final selectedId = productProvider.selectedCategoryId;
@@ -25,6 +27,7 @@ class CategoryChips extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final cat = categories[index];
+          final catLabel = s.categoryName(cat);
           final isSelected = cat.id == selectedId;
           final disableAnimations = MediaQuery.disableAnimationsOf(context);
           final chipColor = isSelected
@@ -38,7 +41,7 @@ class CategoryChips extends StatelessWidget {
             button: true,
             selected: isSelected,
             label:
-                '${cat.name} category${cat.itemCount > 0 ? ', ${cat.itemCount} items' : ''}',
+                '$catLabel${cat.itemCount > 0 ? ', ${s.itemCountLabel(cat.itemCount)}' : ''}',
             child: Material(
               animationDuration: disableAnimations
                   ? Duration.zero
@@ -74,7 +77,7 @@ class CategoryChips extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        cat.name,
+                        catLabel,
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight:

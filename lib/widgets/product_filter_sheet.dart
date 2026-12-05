@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
 import '../constants/app_typography.dart';
 import '../providers/product_provider.dart';
 
@@ -72,6 +73,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final provider = context.watch<ProductProvider>();
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
@@ -121,17 +123,17 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Filter & Sort',
+                          s.filterAndSort,
                           style: AppTypography.sectionHeading(context),
                         ),
                       ),
                       TextButton(
                         onPressed: _resetLocal,
-                        child: const Text('Reset'),
+                        child: Text(s.reset),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close_rounded),
-                        tooltip: 'Close',
+                        tooltip: s.close,
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -146,7 +148,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                       children: [
                         // Category
                         Text(
-                          'Category',
+                          s.categoryLabel,
                           style: AppTypography.cardTitle(context, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -156,7 +158,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           children: provider.categories.map((cat) {
                             final selected = _categoryId == cat.id;
                             return ChoiceChip(
-                              label: Text(cat.name),
+                              label: Text(s.categoryName(cat)),
                               selected: selected,
                               onSelected: (_) {
                                 setState(() => _categoryId = cat.id);
@@ -173,7 +175,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Price Range (ETB)',
+                                s.priceRangeEtb,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTypography.cardTitle(context, fontSize: 14),
@@ -184,7 +186,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                               child: Text(
                                 _priceRange.start <= 0 &&
                                         _priceRange.end >= _maxSliderPrice
-                                    ? 'Any price'
+                                    ? s.anyPrice
                                     : _priceRange.end >= _maxSliderPrice
                                         ? 'ETB ${_priceFormat.format(_priceRange.start.round())}+'
                                         : 'ETB ${_priceFormat.format(_priceRange.start.round())} – ETB ${_priceFormat.format(_priceRange.end.round())}',
@@ -215,8 +217,8 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _buildPricePresetChip('Any', 0, _maxSliderPrice),
-                            _buildPricePresetChip('Under 5,000', 0, 5000),
+                            _buildPricePresetChip(s.any, 0, _maxSliderPrice),
+                            _buildPricePresetChip(s.under5000, 0, 5000),
                             _buildPricePresetChip('5,000 – 25,000', 5000, 25000),
                             _buildPricePresetChip('25,000+', 25000, _maxSliderPrice),
                           ],
@@ -226,7 +228,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
 
                         // Deals & Stock
                         Text(
-                          'Deals & Availability',
+                          s.dealsAndAvailability,
                           style: AppTypography.cardTitle(context, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -235,14 +237,14 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           runSpacing: 8,
                           children: [
                             FilterChip(
-                              label: const Text('On Sale Only'),
+                              label: Text(s.onSaleOnly),
                               selected: _onlyDiscounted,
                               onSelected: (val) {
                                 setState(() => _onlyDiscounted = val);
                               },
                             ),
                             FilterChip(
-                              label: const Text('In Stock Only'),
+                              label: Text(s.inStockOnly),
                               selected: _onlyInStock,
                               onSelected: (val) {
                                 setState(() => _onlyInStock = val);
@@ -255,7 +257,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
 
                         // Minimum Rating
                         Text(
-                          'Minimum Rating',
+                          s.minimumRating,
                           style: AppTypography.cardTitle(context, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -264,17 +266,17 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           runSpacing: 8,
                           children: [
                             ChoiceChip(
-                              label: const Text('Any Rating'),
+                              label: Text(s.anyRating),
                               selected: _minRating == null,
                               onSelected: (_) => setState(() => _minRating = null),
                             ),
                             ChoiceChip(
-                              label: const Text('4.0★ & up'),
+                              label: Text(s.tr('4.0★ & up', '4.0★ እና በላይ')),
                               selected: _minRating == 4.0,
                               onSelected: (_) => setState(() => _minRating = 4.0),
                             ),
                             ChoiceChip(
-                              label: const Text('4.5★ & up'),
+                              label: Text(s.tr('4.5★ & up', '4.5★ እና በላይ')),
                               selected: _minRating == 4.5,
                               onSelected: (_) => setState(() => _minRating = 4.5),
                             ),
@@ -285,7 +287,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
 
                         // Sort By
                         Text(
-                          'Sort By',
+                          s.sortBy,
                           style: AppTypography.cardTitle(context, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -293,10 +295,10 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            _buildSortChip('Featured', ProductSortOption.featured),
-                            _buildSortChip('Price: Low–High', ProductSortOption.priceLowToHigh),
-                            _buildSortChip('Price: High–Low', ProductSortOption.priceHighToLow),
-                            _buildSortChip('Top Rated', ProductSortOption.topRated),
+                            _buildSortChip(s.tr('Featured', 'ተመራጭ'), ProductSortOption.featured),
+                            _buildSortChip(s.tr('Price: Low–High', 'ዋጋ፡ ዝቅተኛ–ከፍተኛ'), ProductSortOption.priceLowToHigh),
+                            _buildSortChip(s.tr('Price: High–Low', 'ዋጋ፡ ከፍተኛ–ዝቅተኛ'), ProductSortOption.priceHighToLow),
+                            _buildSortChip(s.tr('Top Rated', 'ከፍተኛ ደረጃ'), ProductSortOption.topRated),
                             _buildSortChip('A–Z', ProductSortOption.nameAsc),
                           ],
                         ),
@@ -332,9 +334,7 @@ class _ProductFilterSheetState extends State<ProductFilterSheet> {
                             Navigator.pop(context);
                             widget.onApplied?.call();
                           },
-                          child: Text(
-                            'Show $previewCount ${previewCount == 1 ? 'Result' : 'Results'}',
-                          ),
+                          child: Text(s.showResultsLabel(previewCount)),
                         ),
                       ),
                     ],

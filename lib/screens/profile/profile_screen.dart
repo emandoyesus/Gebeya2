@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
+import '../../constants/app_strings.dart';
 import '../../constants/app_typography.dart';
 import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/order_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/wishlist_provider.dart';
@@ -19,6 +21,138 @@ class ProfileScreen extends StatelessWidget {
   final Function(int tabIndex)? onNavigateTab;
 
   const ProfileScreen({super.key, this.onNavigateTab});
+
+  void _showLanguageSheet(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeAccent = isDark ? AppColors.gold : AppColors.primary;
+    final messenger = ScaffoldMessenger.of(context);
+
+    showModalBottomSheet(
+      context: context,
+      constraints: const BoxConstraints(maxWidth: 640),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        final s = AppStrings.of(sheetContext);
+        final localeProvider = sheetContext.watch<LocaleProvider>();
+        final currentLanguage = localeProvider.language;
+
+        Future<void> selectLanguage(AppLanguage lang) async {
+          await localeProvider.setLanguage(lang);
+          if (sheetContext.mounted) {
+            Navigator.pop(sheetContext);
+          }
+          messenger.hideCurrentSnackBar();
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                lang == AppLanguage.amharic
+                    ? 'ቋንቋው ወደ አማርኛ ተቀይሯል።'
+                    : 'Language changed to English.',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      s.selectLanguageTitle,
+                      style: AppTypography.sectionHeading(sheetContext),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      tooltip: s.close,
+                      onPressed: () => Navigator.pop(sheetContext),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  selected: currentLanguage == AppLanguage.english,
+                  selectedTileColor: activeAccent.withValues(alpha: 0.12),
+                  leading: Icon(
+                    Icons.translate_rounded,
+                    color: currentLanguage == AppLanguage.english
+                        ? activeAccent
+                        : null,
+                  ),
+                  title: Text(
+                    'English',
+                    style: AppTypography.listTitle(
+                      sheetContext,
+                      fontWeight: currentLanguage == AppLanguage.english
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: currentLanguage == AppLanguage.english
+                          ? activeAccent
+                          : null,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'English interface & product names',
+                    style: AppTypography.bodyCompact(sheetContext, fontSize: 12.5),
+                  ),
+                  trailing: currentLanguage == AppLanguage.english
+                      ? Icon(Icons.check_circle_rounded, color: activeAccent)
+                      : const Icon(Icons.radio_button_unchecked_rounded),
+                  onTap: () => selectLanguage(AppLanguage.english),
+                ),
+                const SizedBox(height: 6),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  selected: currentLanguage == AppLanguage.amharic,
+                  selectedTileColor: activeAccent.withValues(alpha: 0.12),
+                  leading: Icon(
+                    Icons.language_rounded,
+                    color: currentLanguage == AppLanguage.amharic
+                        ? activeAccent
+                        : null,
+                  ),
+                  title: Text(
+                    'አማርኛ (Amharic)',
+                    style: AppTypography.listTitle(
+                      sheetContext,
+                      fontWeight: currentLanguage == AppLanguage.amharic
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: currentLanguage == AppLanguage.amharic
+                          ? activeAccent
+                          : null,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'ሙሉ የአማርኛ ገጽታ እና የምርት ስሞች',
+                    style: AppTypography.bodyCompact(sheetContext, fontSize: 12.5),
+                  ),
+                  trailing: currentLanguage == AppLanguage.amharic
+                      ? Icon(Icons.check_circle_rounded, color: activeAccent)
+                      : const Icon(Icons.radio_button_unchecked_rounded),
+                  onTap: () => selectLanguage(AppLanguage.amharic),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   void _showEditProfileDialog(BuildContext context, AuthProvider auth) {
     final user = auth.currentUser;
@@ -209,9 +343,11 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
     final themeProvider = context.watch<ThemeProvider>();
+    final localeProvider = context.watch<LocaleProvider>();
     final auth = context.watch<AuthProvider>();
     final user = auth.currentUser;
     final orderCount = context.watch<OrderProvider>().orders.length;
@@ -221,12 +357,12 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(s.profileTitle),
         actions: [
           if (auth.isAuthenticated)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit Profile',
+              tooltip: s.editProfile,
               onPressed: () => _showEditProfileDialog(context, auth),
             ),
         ],
@@ -268,7 +404,7 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              user?.fullName ?? 'Guest Customer',
+                              user?.fullName ?? s.guestCustomer,
                               style: AppTypography.pageTitle(context).copyWith(
                                 fontSize: 18,
                               ),
@@ -277,7 +413,7 @@ class ProfileScreen extends StatelessWidget {
                             Text(
                               user != null
                                   ? user.email
-                                  : 'Sign in to sync your delivery address and orders',
+                                  : s.signInPrompt,
                               style: AppTypography.bodyCompact(
                                 context,
                                 fontSize: 13,
@@ -318,9 +454,9 @@ class ProfileScreen extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         icon: const Icon(Icons.login_rounded, size: 18),
-                        label: const Text(
-                          'Sign In / Create Account',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                        label: Text(
+                          s.signInCreateAccount,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: activeAccent,
@@ -346,7 +482,7 @@ class ProfileScreen extends StatelessWidget {
                   _buildStatCard(
                     context,
                     '$orderCount',
-                    orderCount == 1 ? 'Order' : 'Orders',
+                    orderCount == 1 ? s.orderSingular : s.ordersLabel,
                     Icons.receipt_long_rounded,
                     isDark ? AppColors.gold : AppColors.goldOnLight,
                     () {
@@ -362,7 +498,7 @@ class ProfileScreen extends StatelessWidget {
                   _buildStatCard(
                     context,
                     '$wishlistCount',
-                    'Saved',
+                    s.savedLabel,
                     Icons.favorite_rounded,
                     isDark ? AppColors.errorDark : AppColors.errorOnLight,
                     () {
@@ -373,7 +509,7 @@ class ProfileScreen extends StatelessWidget {
                   _buildStatCard(
                     context,
                     '$cartCount',
-                    'In Cart',
+                    s.inCartLabel,
                     Icons.shopping_bag_rounded,
                     isDark ? AppColors.successDark : AppColors.primary,
                     () {
@@ -401,11 +537,11 @@ class ProfileScreen extends StatelessWidget {
                     ListTile(
                       leading: Icon(Icons.switch_account_rounded, color: activeAccent),
                       title: Text(
-                        'Switch Account',
+                        s.switchAccount,
                         style: AppTypography.listTitle(context),
                       ),
                       subtitle: Text(
-                        'Signed in as ${user?.email}',
+                        s.tr('Signed in as ${user?.email}', 'በ${user?.email} ገብተዋል'),
                         style: AppTypography.bodyCompact(context, fontSize: 13),
                       ),
                       trailing: const Icon(Icons.chevron_right_rounded),
@@ -418,7 +554,7 @@ class ProfileScreen extends StatelessWidget {
                         color: AppColors.forError(isDark: isDark),
                       ),
                       title: Text(
-                        'Sign Out',
+                        s.signOut,
                         style: AppTypography.listTitle(
                           context,
                           color: AppColors.forError(isDark: isDark),
@@ -536,13 +672,19 @@ class ProfileScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.history_rounded),
                     title: Text(
-                      'Order History & Tracking',
+                      s.orderHistoryTracking,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
                       auth.isAuthenticated
-                          ? 'View past receipts and delivery status'
-                          : 'Sign in to view your orders and delivery status',
+                          ? s.tr(
+                              'View past receipts and delivery status',
+                              'ያለፉ ደረሰኞችን እና የመድረሻ ሁኔታን ይመልከቱ',
+                            )
+                          : s.tr(
+                              'Sign in to view your orders and delivery status',
+                              'ትዕዛዞችዎን እና የመድረሻ ሁኔታን ለማየት ይግቡ',
+                            ),
                       style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -570,13 +712,16 @@ class ProfileScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.location_on_outlined),
                     title: Text(
-                      'Saved Delivery Address',
+                      s.savedDeliveryAddress,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
                       user != null
                           ? '${user.defaultStreet}, ${user.defaultSubcity}'
-                          : 'No saved address (Sign in to add)',
+                          : s.tr(
+                              'No saved address (Sign in to add)',
+                              'የተቀመጠ አድራሻ የለም (ለመጨመር ይግቡ)',
+                            ),
                       style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
@@ -638,7 +783,7 @@ class ProfileScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.account_balance_wallet_outlined),
                     title: Text(
-                      'Payment Methods',
+                      s.paymentMethods,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
@@ -743,11 +888,13 @@ class ProfileScreen extends StatelessWidget {
                       color: isDark ? AppColors.accent : AppColors.goldOnLight,
                     ),
                     title: Text(
-                      'Dark Mode',
+                      s.darkMode,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
-                      isDark ? 'Forest Pine & Emerald (Active)' : 'Botanical Ivory Light',
+                      isDark
+                          ? s.tr('Forest Pine & Emerald (Active)', 'ጨለማ ገጽታ (ንቁ)')
+                          : s.tr('Botanical Ivory Light', 'ብሩህ ገጽታ'),
                       style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
                     value: isDark,
@@ -762,22 +909,39 @@ class ProfileScreen extends StatelessWidget {
                       color: isDark ? AppColors.infoDark : AppColors.infoOnLight,
                     ),
                     title: Text(
-                      'Language / ቋንቋ',
+                      s.languageLabel,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(
-                      'English & Amharic (አማርኛ) • Bilingual labels active',
+                      s.languageSubtitle,
                       style: AppTypography.bodyCompact(context, fontSize: 13),
                     ),
-                    onTap: () {
-                      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('English and Amharic labels are shown side by side across Gebeya.'),
-                          behavior: SnackBarBehavior.floating,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: activeAccent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            localeProvider.isAmharic ? 'አማ' : 'EN',
+                            style: AppTypography.badge(
+                              color: activeAccent,
+                              fontSize: 11,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
                         ),
-                      );
-                    },
+                        const SizedBox(width: 4),
+                        const Icon(Icons.chevron_right_rounded),
+                      ],
+                    ),
+                    onTap: () => _showLanguageSheet(context),
                   ),
                   const Divider(height: 1),
                   ListTile(
@@ -786,7 +950,7 @@ class ProfileScreen extends StatelessWidget {
                       color: isDark ? AppColors.successDark : AppColors.successOnLight,
                     ),
                     title: Text(
-                      'Help & Customer Support',
+                      s.helpAndSupport,
                       style: AppTypography.listTitle(context),
                     ),
                     subtitle: Text(

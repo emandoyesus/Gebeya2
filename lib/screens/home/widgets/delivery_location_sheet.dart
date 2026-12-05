@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
+import '../../../constants/app_strings.dart';
 import '../../../constants/app_typography.dart';
 import '../../../providers/location_provider.dart';
 import '../../../services/location_service.dart';
@@ -114,6 +115,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final locationProvider = context.watch<LocationProvider>();
     final activeAccent = isDark ? AppColors.gold : AppColors.primary;
     final onActiveAccent = isDark ? AppColors.onGold : AppColors.goldLight;
@@ -180,11 +182,11 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Delivery Location',
+                            s.deliveryLocation,
                             style: AppTypography.sectionHeading(context),
                           ),
                           Text(
-                            'Subcity choice sets Addis Ababa delivery routing',
+                            s.deliveryLocationRoutingHint,
                             style: AppTypography.metadata(context, fontSize: 11.5),
                           ),
                         ],
@@ -192,7 +194,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
-                      tooltip: 'Close',
+                      tooltip: s.close,
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -238,12 +240,12 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
 
                 // Group 1: Quick Select (GPS, Landmarks, Subcities)
                 Text(
-                  'Quick Select',
+                  s.quickSelect,
                   style: AppTypography.cardTitle(context, fontSize: 13.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Use GPS, pick a landmark, or tap an area to set dispatch routing.',
+                  s.quickSelectHint,
                   style: AppTypography.metadata(context, fontSize: 11.5),
                 ),
                 const SizedBox(height: 8),
@@ -285,8 +287,8 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                                   ),
                                 ),
                                 icon: const Icon(Icons.my_location_rounded, size: 17),
-                                label: const Text(
-                                  'Use GPS',
+                                label: Text(
+                                  s.useGps,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -306,8 +308,8 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                                   ),
                                 ),
                                 icon: const Icon(Icons.pin_drop_outlined, size: 17),
-                                label: const Text(
-                                  'Pick Landmark',
+                                label: Text(
+                                  s.pickLandmark,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -320,7 +322,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                         TextButton.icon(
                           onPressed: () => locationProvider.openAppSettings(),
                           icon: const Icon(Icons.settings_outlined, size: 18),
-                          label: const Text('Open Settings'),
+                          label: Text(s.openSettings),
                         ),
                       ],
                       const SizedBox(height: 8),
@@ -393,14 +395,20 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
 
                 // Group 2: Custom Street / Delivery Note
                 Text(
-                  'Custom Street / Note',
+                  s.customStreetNote,
                   style: AppTypography.cardTitle(context, fontSize: 13.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   locationProvider.displayLocation.startsWith('GPS (')
-                      ? 'Using ${locationProvider.displayLocation}. Enter a street or include a subcity (e.g. Bole) for routing.'
-                      : 'Include a subcity name to update routing, or keep ${locationProvider.subcity}.',
+                      ? s.tr(
+                          'Using ${locationProvider.displayLocation}. Enter a street or include a subcity (e.g. Bole) for routing.',
+                          '${locationProvider.displayLocation} በመጠቀም ላይ። መንገድ ወይም ክፍለ ከተማ (ለምሳሌ ቦሌ) ያስገቡ።',
+                        )
+                      : s.tr(
+                          'Include a subcity name to update routing, or keep ${locationProvider.subcity}.',
+                          'መስመሩን ለማዘመን የክፍለ ከተማ ስም ያካትቱ፣ ወይም ${locationProvider.subcity}ን ይቀጥሉ።',
+                        ),
                   style: AppTypography.metadata(context, fontSize: 11.5),
                 ),
                 const SizedBox(height: 8),
@@ -415,12 +423,12 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                           maxLength}) =>
                       null,
                   decoration: InputDecoration(
-                    hintText: 'e.g., Bole Medhanialem, Addis Ababa',
+                    hintText: s.deliveryAddressHint,
                     prefixIcon: const Icon(Icons.edit_location_alt_outlined),
                     suffixIcon: _locationController.text.isNotEmpty
                         ? IconButton(
                             icon: const Icon(Icons.clear_rounded, size: 18),
-                            tooltip: 'Clear location',
+                            tooltip: s.clearLocation,
                             onPressed: () {
                               setState(() {
                                 _locationController.clear();
@@ -447,7 +455,7 @@ class _DeliveryLocationSheetState extends State<DeliveryLocationSheet> {
                       ),
                     ),
                     icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Save Location'),
+                    label: Text(s.saveLocation),
                   ),
                 ),
               ],

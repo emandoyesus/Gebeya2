@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
+import '../../constants/app_strings.dart';
 import '../../constants/app_typography.dart';
 import '../../providers/product_provider.dart';
 import '../../widgets/empty_state_widget.dart';
@@ -33,13 +34,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
     super.dispose();
   }
 
-  String _sortButtonLabel(ProductSortOption option) {
+  String _sortButtonLabel(AppStrings s, ProductSortOption option) {
     return switch (option) {
-      ProductSortOption.featured => 'Sort',
-      ProductSortOption.priceLowToHigh => 'Sort: Price Low–High',
-      ProductSortOption.priceHighToLow => 'Sort: Price High–Low',
-      ProductSortOption.topRated => 'Sort: Top Rated',
-      ProductSortOption.nameAsc => 'Sort: A–Z',
+      ProductSortOption.featured => s.tr('Sort', 'ደርድር'),
+      ProductSortOption.priceLowToHigh => s.tr('Sort: Price Low–High', 'ዋጋ፡ ዝቅተኛ–ከፍተኛ'),
+      ProductSortOption.priceHighToLow => s.tr('Sort: Price High–Low', 'ዋጋ፡ ከፍተኛ–ዝቅተኛ'),
+      ProductSortOption.topRated => s.tr('Sort: Top Rated', 'ከፍተኛ ደረጃ'),
+      ProductSortOption.nameAsc => s.tr('Sort: A–Z', 'ስም፡ A–Z'),
     };
   }
 
@@ -51,6 +52,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
+        final s = AppStrings.of(context);
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 20.0),
@@ -61,38 +63,38 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: Text(
-                    'Sort Products By',
+                    s.sortProductsBy,
                     style: AppTypography.sectionHeading(context),
                   ),
                 ),
                 const SizedBox(height: 12),
                 _buildSortOption(
                   context,
-                  'Featured & Popular',
+                  s.sortFeatured,
                   ProductSortOption.featured,
                   provider,
                 ),
                 _buildSortOption(
                   context,
-                  'Price: Low to High',
+                  s.sortPriceLowHigh,
                   ProductSortOption.priceLowToHigh,
                   provider,
                 ),
                 _buildSortOption(
                   context,
-                  'Price: High to Low',
+                  s.sortPriceHighLow,
                   ProductSortOption.priceHighToLow,
                   provider,
                 ),
                 _buildSortOption(
                   context,
-                  'Top Rated (Customer Reviews)',
+                  s.sortTopRated,
                   ProductSortOption.topRated,
                   provider,
                 ),
                 _buildSortOption(
                   context,
-                  'Product Name (A - Z)',
+                  s.sortNameAsc,
                   ProductSortOption.nameAsc,
                   provider,
                 ),
@@ -140,6 +142,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final productProvider = context.watch<ProductProvider>();
     final products = productProvider.filteredProducts;
     final isLoading = productProvider.isLoading;
@@ -149,11 +152,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       appBar: AppBar(
-        title: const Text('Explore & Search'),
+        title: Text(s.exploreAndSearch),
         actions: [
           IconButton(
             icon: const Icon(Icons.sort_rounded),
-            tooltip: 'Sort Products',
+            tooltip: s.sortProducts,
             onPressed: () => _showSortBottomSheet(context, productProvider),
           ),
         ],
@@ -178,7 +181,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           null,
                       onChanged: (val) => productProvider.setSearchQuery(val),
                       decoration: InputDecoration(
-                        hintText: 'Search products, brands…',
+                        hintText: s.searchPlaceholder,
                         prefixIcon: Icon(
                           Icons.search_rounded,
                           color: activeAccent,
@@ -186,7 +189,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded),
-                                tooltip: 'Clear search',
+                                tooltip: s.tr('Clear search', 'ፍለጋ አጽዳ'),
                                 onPressed: () {
                                   _searchController.clear();
                                   productProvider.setSearchQuery('');
@@ -200,8 +203,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   Semantics(
                     button: true,
                     label: activeFilterCount > 0
-                        ? 'Filter products ($activeFilterCount active)'
-                        : 'Filter products',
+                        ? '${s.filterProducts} ($activeFilterCount)'
+                        : s.filterProducts,
                     child: Material(
                       color: activeFilterCount > 0
                           ? activeAccent
@@ -269,7 +272,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: InputChip(
-                          label: const Text('On Sale'),
+                          label: Text(s.onSale),
                           onDeleted: () => productProvider.setOnlyDiscounted(false),
                         ),
                       ),
@@ -277,7 +280,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: InputChip(
-                          label: const Text('In Stock'),
+                          label: Text(s.inStock),
                           onDeleted: () => productProvider.applyFilters(
                             categoryId: productProvider.selectedCategoryId,
                             minPrice: productProvider.minPrice,
@@ -295,7 +298,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         padding: const EdgeInsets.only(right: 8),
                         child: InputChip(
                           label: Text(
-                            'ETB ${(productProvider.minPrice ?? 0).round()}–${productProvider.maxPrice?.round() ?? 'Max'}',
+                            'ETB ${(productProvider.minPrice ?? 0).round()}–${productProvider.maxPrice?.round() ?? s.tr('Max', 'ከፍተኛ')}',
                           ),
                           onDeleted: () => productProvider.applyFilters(
                             categoryId: productProvider.selectedCategoryId,
@@ -325,7 +328,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                     ActionChip(
-                      label: const Text('Clear all'),
+                      label: Text(s.clearAll),
                       onPressed: () {
                         _searchController.clear();
                         productProvider.resetFilters(clearSearch: true);
@@ -346,8 +349,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 children: [
                   Text(
                     isLoading
-                        ? 'Loading products…'
-                        : '${products.length} ${products.length == 1 ? 'result' : 'results'}',
+                        ? s.loading
+                        : s.resultCountLabel(products.length),
                     style: AppTypography.metadata(
                       context,
                       fontSize: 13,
@@ -369,7 +372,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ),
                     icon: const Icon(Icons.swap_vert_rounded, size: 16),
                     label: Text(
-                      _sortButtonLabel(productProvider.sortOption),
+                      _sortButtonLabel(s, productProvider.sortOption),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
@@ -399,11 +402,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             children: [
                               EmptyStateWidget(
                                 icon: Icons.search_off_rounded,
-                                title: 'No matching products',
+                                title: s.noMatchingProducts,
                                 subtitle: _searchController.text.trim().isNotEmpty
-                                    ? 'No items matched "${_searchController.text.trim()}". Try another keyword or clear your filters.'
-                                    : 'No products match your selected filters. Clear filters to see all items.',
-                                buttonText: 'Clear Filters',
+                                    ? s.tr(
+                                        'No items matched "${_searchController.text.trim()}". Try another keyword or clear your filters.',
+                                        'ከ"${_searchController.text.trim()}" ጋር የሚዛመድ ምርት አልተገኘም። ሌላ ቃል ይሞክሩ ወይም ማጣሪያውን ያጽዱ።',
+                                      )
+                                    : s.noMatchingProductsSubtitle,
+                                buttonText: s.clearFilters,
                                 buttonIcon: Icons.filter_alt_off_outlined,
                                 onButtonPressed: () {
                                   _searchController.clear();

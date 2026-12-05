@@ -3,11 +3,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
+import '../../constants/app_strings.dart';
 import '../../constants/app_typography.dart';
 import '../../providers/cart_provider.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../checkout/checkout_screen.dart';
+import '../details/product_detail_screen.dart';
 
 class CartScreen extends StatefulWidget {
   final Function(int tabIndex)? onNavigateTab;
@@ -72,6 +74,7 @@ class _CartScreenState extends State<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final cart = context.watch<CartProvider>();
     final items = cart.itemList;
 
@@ -80,7 +83,7 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            const Text('Shopping Cart'),
+            Text(s.shoppingCart),
             if (cart.itemCount > 0) ...[
               const SizedBox(width: 8),
               Container(
@@ -106,19 +109,17 @@ class _CartScreenState extends State<CartScreen> {
           if (items.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_sweep_outlined),
-              tooltip: 'Clear Cart',
+              tooltip: s.clearCart,
               onPressed: () {
                 showDialog(
                   context: context,
                   builder: (ctx) => AlertDialog(
-                    title: const Text('Clear Cart?'),
-                    content: Text(
-                      'Remove all ${cart.itemCount} ${cart.itemCount == 1 ? 'item' : 'items'} from your cart? This cannot be undone.',
-                    ),
+                    title: Text(s.clearCartTitle),
+                    content: Text(s.clearCartConfirm(cart.itemCount)),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(ctx),
-                        child: const Text('Keep Items'),
+                        child: Text(s.keepItems),
                       ),
                       TextButton(
                         onPressed: () {
@@ -128,7 +129,7 @@ class _CartScreenState extends State<CartScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.forError(isDark: isDark),
                         ),
-                        child: const Text('Remove All'),
+                        child: Text(s.removeAll),
                       ),
                     ],
                   ),
@@ -140,10 +141,9 @@ class _CartScreenState extends State<CartScreen> {
       body: items.isEmpty
           ? EmptyStateWidget(
               icon: Icons.shopping_bag_outlined,
-              title: 'Your cart is empty',
-              subtitle:
-                  'Add items you\'d like to buy, and they\'ll appear here when you\'re ready to check out.',
-              buttonText: 'Start Shopping',
+              title: s.cartEmptyTitle,
+              subtitle: s.cartEmptySubtitle,
+              buttonText: s.startShopping,
               onButtonPressed: () {
                 widget.onNavigateTab?.call(0); // Navigate to Home (index 0)
               },
@@ -232,31 +232,56 @@ class _CartScreenState extends State<CartScreen> {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    return Container(
-      padding: const EdgeInsets.all(12),
+    final heroTag = 'cart_${item.cartItemId}';
+
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : AppColors.lightCard,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Thumbnail
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 80,
-              height: 80,
-              child: AppImage(
-                imageUrl: product.imageUrls.isNotEmpty ? product.imageUrls.first : '',
-                fit: BoxFit.cover,
-                cacheWidth: (80 * dpr).round(),
+      child: Material(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailScreen(
+                  productId: product.id,
+                  heroTag: heroTag,
+                ),
               ),
-            ),
-          ),
+            );
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thumbnail
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: Hero(
+                      tag: heroTag,
+                      child: AppImage(
+                        imageUrl: product.imageUrls.isNotEmpty
+                            ? product.imageUrls.first
+                            : '',
+                        fit: BoxFit.cover,
+                        cacheWidth: (80 * dpr).round(),
+                      ),
+                    ),
+                  ),
+                ),
           const SizedBox(width: 12),
 
           // Details
@@ -269,7 +294,7 @@ class _CartScreenState extends State<CartScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        product.name,
+                        AppStrings.of(context).productName(product),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.cardTitle(context),
@@ -277,7 +302,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, size: 18),
-                      tooltip: 'Remove item',
+                      tooltip: AppStrings.of(context).tr('Remove item', 'እቃ አስወግድ'),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                       color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
@@ -383,6 +408,9 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ),
         ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -413,7 +441,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Have a Promo Code?',
+                AppStrings.of(context).havePromoCode,
                 style: AppTypography.cardTitle(context),
               ),
             ],
@@ -477,11 +505,11 @@ class _CartScreenState extends State<CartScreen> {
                     maxLength: 20,
                     buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Promo code',
+                    decoration: InputDecoration(
+                      labelText: AppStrings.of(context).promoCodeLabel,
                       hintText: 'e.g. GEBEYA10',
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
                       ),
@@ -494,7 +522,7 @@ class _CartScreenState extends State<CartScreen> {
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   ),
-                  child: const Text('Apply Code'),
+                  child: Text(AppStrings.of(context).applyCode),
                 ),
               ],
             ),
@@ -509,6 +537,7 @@ class _CartScreenState extends State<CartScreen> {
     bool isDark, {
     bool asCard = false,
   }) {
+    final s = AppStrings.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: asCard
@@ -528,6 +557,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ),
       child: SafeArea(
+        top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -535,17 +565,28 @@ class _CartScreenState extends State<CartScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Subtotal',
-                  style: AppTypography.bodyCompact(context, fontSize: 13),
+                Flexible(
+                  child: Text(
+                    s.subtotal,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyCompact(context, fontSize: 13),
+                  ),
                 ),
-                Text(
-                  '${_currencyFormat.format(cart.subtotal)} ETB',
-                  style: AppTypography.tabular(
-                    AppTypography.cardTitle(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${_currencyFormat.format(cart.subtotal)} ETB',
+                      style: AppTypography.tabular(
+                        AppTypography.cardTitle(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -556,22 +597,33 @@ class _CartScreenState extends State<CartScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Discount',
-                    style: AppTypography.bodyCompact(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.forSuccess(isDark: isDark),
+                  Flexible(
+                    child: Text(
+                      s.discount,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodyCompact(
+                        context,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.forSuccess(isDark: isDark),
+                      ),
                     ),
                   ),
-                  Text(
-                    '-${_currencyFormat.format(cart.discountAmount)} ETB',
-                    style: AppTypography.price(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.forSuccess(isDark: isDark),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '-${_currencyFormat.format(cart.discountAmount)} ETB',
+                        style: AppTypography.price(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.forSuccess(isDark: isDark),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -581,22 +633,33 @@ class _CartScreenState extends State<CartScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Delivery Fee',
-                  style: AppTypography.bodyCompact(context, fontSize: 13),
+                Flexible(
+                  child: Text(
+                    s.deliveryFee,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyCompact(context, fontSize: 13),
+                  ),
                 ),
-                Text(
-                  cart.shippingFee == 0
-                      ? 'FREE'
-                      : '${_currencyFormat.format(cart.shippingFee)} ETB',
-                  style: AppTypography.tabular(
-                    AppTypography.cardTitle(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: cart.shippingFee == 0
-                          ? AppColors.forSuccess(isDark: isDark)
-                          : null,
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      cart.shippingFee == 0
+                          ? s.free
+                          : '${_currencyFormat.format(cart.shippingFee)} ETB',
+                      style: AppTypography.tabular(
+                        AppTypography.cardTitle(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: cart.shippingFee == 0
+                              ? AppColors.forSuccess(isDark: isDark)
+                              : null,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -606,17 +669,28 @@ class _CartScreenState extends State<CartScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'VAT (15%)',
-                  style: AppTypography.bodyCompact(context, fontSize: 13),
+                Flexible(
+                  child: Text(
+                    s.vat15,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyCompact(context, fontSize: 13),
+                  ),
                 ),
-                Text(
-                  '${_currencyFormat.format(cart.taxAmount)} ETB',
-                  style: AppTypography.tabular(
-                    AppTypography.cardTitle(
-                      context,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${_currencyFormat.format(cart.taxAmount)} ETB',
+                      style: AppTypography.tabular(
+                        AppTypography.cardTitle(
+                          context,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -626,20 +700,31 @@ class _CartScreenState extends State<CartScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Total to Pay',
-                  style: AppTypography.listTitle(
-                    context,
-                    fontWeight: FontWeight.w800,
-                  ).copyWith(fontSize: 16),
+                Flexible(
+                  child: Text(
+                    s.totalToPay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.listTitle(
+                      context,
+                      fontWeight: FontWeight.w800,
+                    ).copyWith(fontSize: 16),
+                  ),
                 ),
-                Text(
-                  '${_currencyFormat.format(cart.grandTotal)} ETB',
-                  style: AppTypography.price(
-                    context,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: isDark ? AppColors.primaryLight : AppColors.primary,
+                const SizedBox(width: 12),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '${_currencyFormat.format(cart.grandTotal)} ETB',
+                      style: AppTypography.price(
+                        context,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: isDark ? AppColors.primaryLight : AppColors.primary,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -660,7 +745,7 @@ class _CartScreenState extends State<CartScreen> {
                 },
                 icon: const Icon(Icons.lock_outline_rounded, size: 18),
                 label: Text(
-                  'Proceed to Checkout (${cart.itemCount} ${cart.itemCount == 1 ? 'item' : 'items'})',
+                  s.proceedToCheckout(cart.itemCount),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ),

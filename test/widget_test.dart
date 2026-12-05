@@ -7,20 +7,25 @@ import 'package:gebeya/constants/app_colors.dart';
 import 'package:gebeya/constants/app_theme.dart';
 import 'package:gebeya/main.dart';
 import 'package:gebeya/models/order.dart';
+import 'package:gebeya/models/product.dart';
 import 'package:gebeya/models/shipping_address.dart';
 import 'package:gebeya/providers/auth_provider.dart';
 import 'package:gebeya/providers/cart_provider.dart';
+import 'package:gebeya/providers/locale_provider.dart';
 import 'package:gebeya/providers/location_provider.dart';
 import 'package:gebeya/providers/order_provider.dart';
 import 'package:gebeya/providers/product_provider.dart';
 import 'package:gebeya/providers/theme_provider.dart';
 import 'package:gebeya/providers/wishlist_provider.dart';
+import 'package:gebeya/screens/cart/cart_screen.dart';
 import 'package:gebeya/screens/checkout/order_success_screen.dart';
 import 'package:gebeya/screens/checkout/widgets/delivery_pin_picker_modal.dart';
 import 'package:gebeya/screens/explore/explore_screen.dart';
 import 'package:gebeya/screens/merchant/widgets/add_product_modal.dart';
+import 'package:gebeya/screens/wishlist/wishlist_screen.dart';
 import 'package:gebeya/services/local_api_server.dart';
 import 'package:gebeya/widgets/app_image.dart';
+import 'package:gebeya/widgets/empty_state_widget.dart';
 import 'package:gebeya/widgets/gebeya_logo.dart';
 import 'package:gebeya/widgets/skeleton_loaders.dart';
 
@@ -28,6 +33,7 @@ Widget _buildApp({MediaQueryData? mediaQueryData}) {
   final app = MultiProvider(
     providers: [
       ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ChangeNotifierProvider(create: (_) => AuthProvider()),
       ChangeNotifierProvider(
         create: (_) => LocationProvider(autoDetectOnInit: false),
@@ -403,6 +409,153 @@ void main() {
     );
     expect(find.text('Selam 👋'), findsNothing);
     expect(find.text('Deliver to'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('WishlistScreen and CartScreen share centered empty state and summary layout',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final wishlistProvider = WishlistProvider();
+    final cartProvider = CartProvider();
+    final productProvider = ProductProvider();
+
+    Widget buildHost(Widget child) {
+      return MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: productProvider),
+          ChangeNotifierProvider.value(value: wishlistProvider),
+          ChangeNotifierProvider.value(value: cartProvider),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: child,
+        ),
+      );
+    }
+
+    // Empty Wishlist & Empty Cart both center EmptyStateWidget vertically
+    await tester.pumpWidget(buildHost(const WishlistScreen()));
+    await tester.pumpAndSettle();
+    final wishlistEmptyCenterY =
+        tester.getCenter(find.byType(EmptyStateWidget)).dy;
+
+    await tester.pumpWidget(buildHost(const CartScreen()));
+    await tester.pumpAndSettle();
+    final cartEmptyCenterY =
+        tester.getCenter(find.byType(EmptyStateWidget)).dy;
+
+    expect((wishlistEmptyCenterY - cartEmptyCenterY).abs(), lessThan(4.0));
+
+    // Populated Wishlist matches Cart's summary bar, AppBar Clear icon, and list card
+    const sample = Product(
+      id: 'wish_test_1',
+      name: 'Yirgacheffe Reserve Coffee',
+      description: 'Freshly roasted single-origin highland coffee.',
+      price: 1200,
+      originalPrice: 1500,
+      rating: 4.9,
+      imageUrls: [''],
+      category: 'ethiopian_heritage',
+    );
+    wishlistProvider.toggleFavorite(sample);
+
+    await tester.pumpWidget(buildHost(const WishlistScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Clear Wishlist'), findsOneWidget);
+    expect(find.text('Total Value'), findsOneWidget);
+    expect(find.text('Add All to Cart (1 item)'), findsOneWidget);
+    expect(find.text('Add to Cart'), findsOneWidget);
+
+    await tester.tap(find.text('Add All to Cart (1 item)'));
+    await tester.pumpAndSettle();
+    expect(cartProvider.itemCount, 1);
+
+    await tester.tap(find.byTooltip('Clear Wishlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear Wishlist?'), findsOneWidget);
+    await tester.tap(find.text('Remove All'));
+    await tester.pumpAndSettle();
+    expect(wishlistProvider.isEmpty, isTrue);
+    expect(find.text('Your wishlist is empty'), findsOneWidget);
+  });
+
+  testWidgets('User can switch language to Amharic and back to English with persistence',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    // Open Profile tab and switch to Amharic
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Language / ቋንቋ'));
+    await tester.tap(find.text('Language / ቋንቋ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose Language'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('አማርኛ (Amharic)'), findsOneWidget);
+
+    await tester.tap(find.text('አማርኛ (Amharic)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ቋንቋው ወደ አማርኛ ተቀይሯል።'), findsOneWidget);
+    expect(find.text('አማ'), findsOneWidget);
+    expect(find.text('መነሻ'), findsOneWidget);
+    expect(find.text('ጋሪ'), findsOneWidget);
+    expect(find.text('ተወዳጆች'), findsOneWidget);
+    expect(find.text('መገለጫ'), findsWidgets);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('gebeya_language_code'), 'am');
+
+    // Switch to Home tab and verify Amharic UI & catalog nameAmharic values
+    await tester.tap(find.text('መነሻ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ምድቦች'), findsOneWidget);
+    expect(find.text('ተመራጭ እና ተወዳጅ ምርቶች'), findsOneWidget);
+    expect(find.text('ሁሉም ምርቶች'), findsOneWidget);
+    expect(find.text('ሳይበር አኮስቲክስ ሄድፎን'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    // Switch back to English from Profile tab
+    await tester.tap(find.text('መገለጫ').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('ቋንቋ / Language'));
+    await tester.tap(find.text('ቋንቋ / Language'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Language changed to English.'), findsOneWidget);
+    expect(find.text('EN'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(prefs.getString('gebeya_language_code'), 'en');
+  });
+
+  testWidgets('App restores Amharic language preference on launch',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'gebeya_language_code': 'am'});
+
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('መነሻ'), findsOneWidget);
+    expect(find.text('ምድቦች'), findsOneWidget);
+    expect(find.text('ተመራጭ እና ተወዳጅ ምርቶች'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

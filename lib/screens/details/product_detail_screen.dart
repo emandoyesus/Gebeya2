@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_layout.dart';
+import '../../constants/app_strings.dart';
 import '../../constants/app_typography.dart';
 import '../../models/product.dart';
 import '../../providers/cart_provider.dart';
@@ -35,13 +36,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final productProvider = context.watch<ProductProvider>();
     final product = productProvider.findById(widget.productId);
 
     if (product == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Product Details')),
-        body: const Center(child: Text('This product is no longer available.')),
+        appBar: AppBar(title: Text(s.tr('Product Details', 'የምርት ዝርዝር'))),
+        body: Center(
+          child: Text(
+            s.tr(
+              'This product is no longer available.',
+              'ይህ ምርት አሁን አይገኝም።',
+            ),
+          ),
+        ),
       );
     }
 
@@ -194,7 +203,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'In Stock',
+                              s.inStock,
                               style: AppTypography.badge(
                                 color: AppColors.forSuccess(isDark: isDark),
                                 fontSize: 12,
@@ -208,19 +217,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Title & Amharic subtitle
+                  // Title & bilingual subtitle
                   Text(
-                    product.name,
+                    s.productName(product),
                     style: AppTypography.displayTitle(context).copyWith(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       height: 1.25,
                     ),
                   ),
-                  if (product.nameAmharic.isNotEmpty) ...[
+                  if (s.isAmharic || product.nameAmharic.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
-                      product.nameAmharic,
+                      s.isAmharic ? product.name : product.nameAmharic,
                       style: AppTypography.amharicSubtitle(context),
                     ),
                   ],
@@ -310,7 +319,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
                   // Description (constrained ~65ch measure on wide screens)
                   Text(
-                    'About this item',
+                    s.aboutThisItem,
                     style: AppTypography.sectionHeading(context),
                   ),
                   const SizedBox(height: 8),
@@ -326,7 +335,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   // Specifications table
                   if (product.specifications.isNotEmpty) ...[
                     Text(
-                      'Product Specifications',
+                      s.productSpecs,
                       style: AppTypography.sectionHeading(context),
                     ),
                     const SizedBox(height: 12),
@@ -622,6 +631,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         Expanded(
           child: ElevatedButton.icon(
             onPressed: () {
+              final s = AppStrings.read(context);
+              final name = s.productName(product);
               context.read<CartProvider>().addItem(
                     product,
                     quantity: _quantity,
@@ -631,14 +642,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Added $_quantity × ${product.name} to your cart.'),
+                  content: Text(
+                    s.tr(
+                      'Added $_quantity × $name to your cart.',
+                      '$_quantity × $name ወደ ጋሪዎ ተጨምሯል።',
+                    ),
+                  ),
                   duration: const Duration(seconds: 2),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
             },
             icon: const Icon(Icons.shopping_bag_outlined),
-            label: const Text('Add to Cart'),
+            label: Text(AppStrings.of(context).addToCart),
           ),
         ),
       ],

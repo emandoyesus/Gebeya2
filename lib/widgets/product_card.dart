@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
 import '../constants/app_typography.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
@@ -25,6 +26,8 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
+    final displayName = s.productName(product);
     final wishlistProvider = context.watch<WishlistProvider>();
     final isFav = wishlistProvider.isFavorite(product.id);
     final effectiveHeroTag = heroTag ?? 'prod_hero_${product.id}';
@@ -113,8 +116,14 @@ class ProductCard extends StatelessWidget {
                   child: Semantics(
                     button: true,
                     label: isFav
-                        ? 'Remove ${product.name} from wishlist'
-                        : 'Add ${product.name} to wishlist',
+                        ? s.tr(
+                            'Remove $displayName from wishlist',
+                            '$displayNameን ከምኞት ዝርዝር አስወግድ',
+                          )
+                        : s.tr(
+                            'Add $displayName to wishlist',
+                            '$displayNameን ወደ ምኞት ዝርዝር ጨምር',
+                          ),
                     child: Material(
                       color: Colors.transparent,
                       child: InkWell(
@@ -125,8 +134,14 @@ class ProductCard extends StatelessWidget {
                             SnackBar(
                               content: Text(
                                 isFav
-                                    ? 'Removed from wishlist.'
-                                    : 'Saved to wishlist.',
+                                    ? s.tr(
+                                        'Removed from wishlist.',
+                                        'ከምኞት ዝርዝር ተወግዷል።',
+                                      )
+                                    : s.tr(
+                                        'Saved to wishlist.',
+                                        'ወደ ምኞት ዝርዝር ተቀምጧል።',
+                                      ),
                               ),
                               duration: const Duration(milliseconds: 1200),
                               behavior: SnackBarBehavior.floating,
@@ -221,7 +236,7 @@ class ProductCard extends StatelessWidget {
 
                         // Title
                         Text(
-                          product.name,
+                          displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.cardTitle(
@@ -252,7 +267,10 @@ class ProductCard extends StatelessWidget {
                           height: 44,
                           child: Semantics(
                             button: true,
-                            label: 'Add ${product.name} to cart',
+                            label: s.tr(
+                              'Add $displayName to cart',
+                              '$displayNameን ወደ ጋሪ ጨምር',
+                            ),
                             child: Material(
                               color: isDark ? AppColors.gold : AppColors.primary,
                               borderRadius: BorderRadius.circular(11),
@@ -262,11 +280,16 @@ class ProductCard extends StatelessWidget {
                                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Added ${product.name} to cart.'),
+                                      content: Text(
+                                        s.tr(
+                                          'Added $displayName to cart.',
+                                          '$displayName ወደ ጋሪ ተጨምሯል።',
+                                        ),
+                                      ),
                                       duration: const Duration(milliseconds: 2200),
                                       behavior: SnackBarBehavior.floating,
                                       action: SnackBarAction(
-                                        label: 'View Cart',
+                                        label: s.viewCart,
                                         textColor: isDark
                                             ? AppColors.gold
                                             : AppColors.goldLight,

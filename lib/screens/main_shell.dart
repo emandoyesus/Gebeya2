@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_layout.dart';
+import '../constants/app_strings.dart';
 import '../constants/app_typography.dart';
 import '../providers/cart_provider.dart';
 import '../providers/wishlist_provider.dart';
@@ -54,6 +55,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = AppStrings.of(context);
     final cartCount = context.watch<CartProvider>().itemCount;
     final wishlistCount = context.watch<WishlistProvider>().count;
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -165,10 +167,10 @@ class _MainShellState extends State<MainShell> {
                     : const GebeyaLogo(size: 40, borderRadius: 11),
               ),
               destinations: [
-                const NavigationRailDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: Text('Home'),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: Text(s.navHome),
                 ),
                 NavigationRailDestination(
                   icon: _buildBadge(
@@ -183,7 +185,7 @@ class _MainShellState extends State<MainShell> {
                     textColor: onActiveAccent,
                     icon: Icons.shopping_bag_rounded,
                   ),
-                  label: const Text('Cart'),
+                  label: Text(s.navCart),
                 ),
                 NavigationRailDestination(
                   icon: _buildBadge(
@@ -198,12 +200,12 @@ class _MainShellState extends State<MainShell> {
                     textColor: errorBadgeFg,
                     icon: Icons.favorite_rounded,
                   ),
-                  label: const Text('Wishlist'),
+                  label: Text(s.navWishlist),
                 ),
-                const NavigationRailDestination(
-                  icon: Icon(Icons.person_outline_rounded),
-                  selectedIcon: Icon(Icons.person_rounded),
-                  label: Text('Profile'),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.person_outline_rounded),
+                  selectedIcon: const Icon(Icons.person_rounded),
+                  label: Text(s.navProfile),
                 ),
               ],
             ),
@@ -253,10 +255,10 @@ class _MainShellState extends State<MainShell> {
           selectedItemColor: activeAccent,
           unselectedItemColor: mutedColor,
           items: [
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'Home',
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home_rounded),
+              label: s.navHome,
             ),
             BottomNavigationBarItem(
               icon: _buildBadge(
@@ -271,7 +273,7 @@ class _MainShellState extends State<MainShell> {
                 textColor: onActiveAccent,
                 icon: Icons.shopping_bag_rounded,
               ),
-              label: 'Cart',
+              label: s.navCart,
             ),
             BottomNavigationBarItem(
               icon: _buildBadge(
@@ -286,12 +288,12 @@ class _MainShellState extends State<MainShell> {
                 textColor: errorBadgeFg,
                 icon: Icons.favorite_rounded,
               ),
-              label: 'Wishlist',
+              label: s.navWishlist,
             ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline_rounded),
-              activeIcon: Icon(Icons.person_rounded),
-              label: 'Profile',
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.person_outline_rounded),
+              activeIcon: const Icon(Icons.person_rounded),
+              label: s.navProfile,
             ),
           ],
         ),
