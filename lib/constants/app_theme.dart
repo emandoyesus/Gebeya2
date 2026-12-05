@@ -76,9 +76,9 @@ class AppTheme {
         ),
         behavior: SnackBarBehavior.floating,
       ),
-      textSelectionTheme: const TextSelectionThemeData(
+      textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.primary,
-        selectionColor: Color(0x3316382E),
+        selectionColor: AppColors.primary.withOpacity(0.2),
         selectionHandleColor: AppColors.primary,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -304,9 +304,9 @@ class AppTheme {
         ),
         behavior: SnackBarBehavior.floating,
       ),
-      textSelectionTheme: const TextSelectionThemeData(
+      textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.gold,
-        selectionColor: Color(0x4D3DD69E),
+        selectionColor: AppColors.gold.withOpacity(0.3),
         selectionHandleColor: AppColors.gold,
       ),
       dividerTheme: const DividerThemeData(
