@@ -98,8 +98,8 @@ flutter:
 
 flutter_native_splash:
   color: "#000000"
-  image: assets/images/gebeya_mark.png
+  image: assets/images/gebeya_mark_circle.png
   android_12:
-    image: assets/images/gebeya_mark.png
+    image: assets/images/gebeya_mark_circle.png
     icon_background_color: "#000000"
     color: "#000000"
