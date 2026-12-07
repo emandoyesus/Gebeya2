@@ -23,7 +23,8 @@ class LocalApiServer {
   factory LocalApiServer() => _instance;
   LocalApiServer._internal();
 
-  static const String _kProductsStorageKey = 'gebeya_local_db_products_v5';
+  static const String _kProductsStorageKey = 'gebeya_local_db_products_v6';
+  static const String _kLegacyProductsStorageKey = 'gebeya_local_db_products_v5';
   static const String _kOrdersStorageKey = 'gebeya_local_db_orders_v2';
 
   List<Product> _productsDb = [];
@@ -50,7 +51,25 @@ class LocalApiServer {
     }
 
     if (_productsDb.isEmpty) {
-      _productsDb = List<Product>.from(MockData.products);
+      final seedIds = MockData.products.map((p) => p.id).toSet();
+      final customProducts = <Product>[];
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final legacyData = prefs.getString(_kLegacyProductsStorageKey);
+        if (legacyData != null && legacyData.isNotEmpty) {
+          final List decoded = jsonDecode(legacyData) as List;
+          for (final item in decoded) {
+            final p = Product.fromJson(item as Map<String, dynamic>);
+            if (!seedIds.contains(p.id)) {
+              customProducts.add(p);
+            }
+          }
+          await prefs.remove(_kLegacyProductsStorageKey);
+        }
+      } catch (e) {
+        debugPrint('LocalApiServer legacy migration error: $e');
+      }
+      _productsDb = [...customProducts, ...MockData.products];
       await _persistProducts();
     }
 
