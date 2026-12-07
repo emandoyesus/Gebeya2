@@ -517,7 +517,7 @@ class MockData {
       isFeatured: false,
       inStock: true,
       imageUrls: [
-        'https://images.unsplash.com/photo-1585837575652-267c041d77d4?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80',
         'https://images.unsplash.com/photo-1584990347449-3a31c5905d41?auto=format&fit=crop&w=800&q=80',
       ],
       availableColors: ['Emerald Teal', 'Fiery Orange', 'Matte Black'],
@@ -1300,7 +1300,7 @@ class MockData {
       isFeatured: true,
       inStock: true,
       imageUrls: [
-        'https://images.unsplash.com/photo-1585837575652-267c041d77d4?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80',
         'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
       ],
       specifications: {
@@ -1421,7 +1421,7 @@ class MockData {
       inStock: true,
       imageUrls: [
         'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
-        'https://images.unsplash.com/photo-1585837575652-267c041d77d4?auto=format&fit=crop&w=800&q=80',
+        'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80',
       ],
       specifications: {
         'Burners': '4 High-Efficiency Whirlwind Gas Burners',
