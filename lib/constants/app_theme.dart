@@ -7,6 +7,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.lightBackground,
       textTheme: AppTypography.buildTextTheme(Brightness.light),
@@ -227,6 +230,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       primaryColor: AppColors.gold,
       scaffoldBackgroundColor: AppColors.darkBackground,
       textTheme: AppTypography.buildTextTheme(Brightness.dark),

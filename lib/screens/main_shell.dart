@@ -67,34 +67,18 @@ class _MainShellState extends State<MainShell> {
     final errorBadgeBg = AppColors.forError(isDark: isDark);
     final errorBadgeFg = isDark ? AppColors.onGold : Colors.white;
 
-    final tabStack = Stack(
+    final tabStack = IndexedStack(
+      index: _currentIndex,
       children: List.generate(4, (index) {
         if (!_visitedTabs.contains(index)) {
           return const SizedBox.shrink();
         }
-        final Widget tab = switch (index) {
+        return switch (index) {
           0 => HomeScreen(onNavigateTab: _onTabSelected),
           1 => CartScreen(onNavigateTab: _onTabSelected),
           2 => WishlistScreen(onNavigateTab: _onTabSelected),
           _ => ProfileScreen(onNavigateTab: _onTabSelected),
         };
-        final bool isActive = _currentIndex == index;
-
-        return IgnorePointer(
-          ignoring: !isActive,
-          child: AnimatedOpacity(
-            opacity: isActive ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
-            child: TickerMode(
-              enabled: isActive,
-              child: HeroMode(
-                enabled: isActive,
-                child: tab,
-              ),
-            ),
-          ),
-        );
       }),
     );
 
