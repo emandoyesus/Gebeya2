@@ -11,6 +11,18 @@ Gebeya (**"ገበያ"** - Market in Amharic) blends Ethiopian cultural heritage 
 
 ---
 
+## 📱 Screenshots
+
+| Home | Explore & Search | Product Details |
+| :---: | :---: | :---: |
+| <img src="screenshots/framed/01_home.png" alt="Home Screen" width="220" /> | <img src="screenshots/framed/04_explore.png" alt="Explore Screen" width="220" /> | <img src="screenshots/framed/05_product.png" alt="Product Details Screen" width="220" /> |
+
+| Shopping Cart | Profile & Settings |
+| :---: | :---: |
+| <img src="screenshots/framed/02_cart.png" alt="Shopping Cart Screen" width="220" /> | <img src="screenshots/framed/03_profile.png" alt="Profile Screen" width="220" /> |
+
+---
+
 ## 🌟 Key Features
 
 ### 🛒 Product Catalog & Discovery

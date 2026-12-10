@@ -4,6 +4,7 @@
 *.pyc
 *.swp
 *.png
+!screenshots/framed/*.png
 .DS_Store
 .atom/
 .build/
