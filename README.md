@@ -5,7 +5,7 @@
 [![Architecture](https://img.shields.io/badge/Architecture-Provider%20%2B%20Clean%20State-0F766E)](https://pub.dev/packages/provider)
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Linux-emerald)](https://flutter.dev)
 
-A modern fullstack e-commerce mobile application built with **Flutter**, inspired by and ported from the Next.js full-stack repository [dan-seng/fullstack-nextjs-ecommerce-app](https://github.com/dan-seng/fullstack-nextjs-ecommerce-app).
+A modern full-stack e-commerce mobile application built with **Flutter**, inspired by and ported from the Next.js full-stack repository [dan-seng/fullstack-nextjs-ecommerce-app](https://github.com/dan-seng/fullstack-nextjs-ecommerce-app).
 
 Gebeya (**"ገበያ"** - Market in Amharic) blends Ethiopian cultural heritage (authentic highland specialty coffee, traditional Habesha wear, clay Jebena sets) with cyber-themed modern tech gadgets (ANC headphones, AMOLED smartwatches, mechanical keyboards), delivered through a sleek Material 3 mobile experience.
 
