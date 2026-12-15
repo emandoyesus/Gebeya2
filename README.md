@@ -7,7 +7,7 @@
 
 A modern full-stack e-commerce mobile application built with **Flutter**, inspired by and ported from the Next.js full-stack repository [dan-seng/fullstack-nextjs-ecommerce-app](https://github.com/dan-seng/fullstack-nextjs-ecommerce-app).
 
-Gebeya (**"ገበያ"** - Market in Amharic) blends Ethiopian cultural heritage (authentic highland specialty coffee, traditional Habesha wear, clay Jebena sets) with cyber-themed modern tech gadgets (ANC headphones, AMOLED smartwatches, mechanical keyboards), delivered through a sleek Material 3 mobile experience.
+Gebeya (**"ገበያ"** - Markett in Amharic) blends Ethiopian cultural heritage (authentic highland specialty coffee, traditional Habesha wear, clay Jebena sets) with cyber-themed modern tech gadgets (ANC headphones, AMOLED smartwatches, mechanical keyboards), delivered through a sleek Material 3 mobile experience.
 
 ---
 
