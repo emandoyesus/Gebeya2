@@ -43,8 +43,7 @@ android {
         outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
             val abi = output.getFilter(com.android.build.OutputFile.ABI)
-            val namePart = if (abi != null) abi else name
-            output.outputFileName = "Gebeya-v${versionName}-$namePart.apk"
+            output.outputFileName = if (abi != null) "Gebeya-$abi.apk" else "Gebeya.apk"
         }
     }
 }
