@@ -9,6 +9,10 @@ A modern full-stack e-commerce mobile application built with **Flutter**, inspir
 
 Gebeya (**"ገበያ"** - Markett in Amharic) blends Ethiopian cultural heritage (authentic highland specialty coffee, traditional Habesha wear, clay Jebena sets) with cyber-themed modern tech gadgets (ANC headphones, AMOLED smartwatches, mechanical keyboards), delivered through a sleek Material 3 mobile experience.
 
+<p align="center">
+  <img src="screenshots/showcase.jpg" alt="Gebeya App Showcase" width="100%" />
+</p>
+
 ---
 
 ## 📱 Screenshots
