@@ -135,9 +135,10 @@ lib/
 * Android Emulator or connected physical device
 
 ### Installation
-1. Clone the repository or navigate to the project directory:
+1. Clone the repository and navigate to the project directory:
    ```bash
-   cd Gebeya2
+   git clone https://github.com/emandoyesus/Gebeya-Mobile.git
+   cd Gebeya-Mobile
    ```
 
 2. Install dependencies:
